@@ -20,7 +20,7 @@ Optionally, if you want to run the test suite, just do:
 
 `make check`
 
-All unit tests are based on Catch automated test framework, which supports several command-line options. Please take a look at the official documentation to understand the gritty details. The command above will just run the entire test suite.
+All unit tests are based on [Catch automated test framework](https://github.com/philsquared/Catch), which supports several command-line options. Please take a look at the official documentation to understand the gritty details. The command above will just run the entire test suite.
 
 ## Dependencies
 
@@ -48,7 +48,7 @@ e.g. if you want to compile for Linux with VST support, do:
 
 You won't find any VST header into our source package, since we cannot distribute the SDK from Steinberg. To solve this issue:
 
-1. go to the Steinberg third-party developer support site, login into the developer zone and download VST Audio Plugins SDK (latest version);
+1. go to the [Steinberg third-party developer support site](http://www.steinberg.net/en/company/developer.html), login into the developer zone and download VST Audio Plugins SDK (latest version);
 1. create a new folder (if it does not exist yet) called vst inside giada-[version]-src/src/deps;
 1. extract all files from the VST SDK package, browse to pluginterfaces/vst2.x, grab aeffect.h, aeffectx.h and vstfxstore.h and put them inside the new vst folder;
 1. start compilation and cross your fingers.
