@@ -1,6 +1,6 @@
 Branching model
 
-We put the most experimental code in a feature branch. When the new feature is completed, we merge/rebase the feature branch into master and we drop the feature branch. However the master branch does not necessarily point to the latest release. For that, we use tags, whenever a new release is ready. For example, if you do git tag --list you will see the full tag list:
+We put the most experimental code in a feature branch. When the new feature is completed, we merge/rebase the feature branch into master and we drop the feature branch. However the master branch does not necessarily point to the latest release. For that, we use tags, whenever a new release is ready. For example, if you do `git tag --list` you will see the full tag list:
 
 ```
 v0.10.0
@@ -12,7 +12,7 @@ v0.11.2
 ...
 ```
 
-Do you want the release v0.11.2? Just git checkout v0.11.2 and you're done.
+Do you want the release v0.11.2? Just `git checkout v0.11.2` and you're done.
 
 ## TDD and continuous integration
 
