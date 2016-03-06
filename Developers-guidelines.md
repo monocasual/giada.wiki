@@ -31,7 +31,7 @@ You can however run the tests locally thanks to our smart configure script: it's
 
 ## Compiling the source in the local repository
 
-The source in the repository follows the same rules of the .tar package you download from this website. In the chapter Compiling from source you will find all the informations needed.
+The source in the repository follows the same rules of the .tar package you download from the official website. In the chapter [Compiling from source](http://giadamusic.com/documentation/show/compiling-from-source) you will find all the information needed.
 
 The configure and/or the make scripts may complain about something, especially if you alter, add or remove the files in the repository. In that case use the included autogen.sh script (available only in the repository):
 
