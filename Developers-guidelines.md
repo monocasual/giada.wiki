@@ -16,7 +16,7 @@ Do you want the release v0.11.2? Just `git checkout v0.11.2` and you're done.
 
 ## TDD and continuous integration
 
-Our development style strives to be test-driven as best it can. There is a daily growing test suite under src/tests that you can compile and run as described in chapter Compiling from source. A subset of those tests are crafted for Travis CI and they rely upon travis.yml script, which takes care of some "dependencies" (wave files, midimaps, VST plugins and so on). The script basically downloads the needed files, for example:
+Our development style strives to be test-driven as best it can. There is a daily growing test suite under src/tests that you can compile and run as described in chapter [Compiling from source](http://giadamusic.com/documentation/show/compiling-from-source). A subset of those tests are crafted for Travis CI and they rely upon travis.yml script, which takes care of some "dependencies" (wave files, midimaps, VST plugins and so on). The script basically downloads the needed files, for example:
 
 ```yaml
 # Download midimaps package for testing purposes
