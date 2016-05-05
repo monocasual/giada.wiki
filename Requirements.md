@@ -11,7 +11,7 @@ These libraries are statically linked: everything you need is inside the binary 
 
 ## Windows
 
-You should be able to run Giada without troubles if you keep `pthreadGC2.dll` in the same directory where giada_win.exe is located. That dll is shipped with the zip package. Supported version: Windows XP or greater.
+You should be able to run Giada without troubles if you keep `pthreadGC2.dll` in the same directory where `giada_win.exe` is located. That dll is shipped with the zip package. Supported version: Windows XP or greater.
 
 ## OS X
 
