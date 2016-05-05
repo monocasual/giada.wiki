@@ -19,4 +19,4 @@ Don't worry about a thing. Supported version: Mac OS X 10.5 or greater.
 
 ## Linux
 
-Well, we lied: on Linux Libsndfile, Libsamplerate and Jansson are not statically linked. Moreover Giada relies on Jack to benefit of its advanced streaming functionalities. Those should not be a problem thanks to the comfortable deb package for Debian distros, which should take care of the missing dependencies. If you experience any troubles with that package you may try the "plain" binaries in the download section, but remember that you still need `libjack.so`, `libsndfile.so` and `libsamplerate.so` to run Giada.
+Well, we lied: on Linux Libsndfile, Libsamplerate and Jansson are not statically linked. Moreover Giada relies on Jack to benefit of its advanced streaming functionalities. Those should not be a problem thanks to the comfortable <em>deb package</em> for Debian distros, which should take care of the missing dependencies. If you experience any troubles with our package you should also try binaries provided by the package manager of your favorite distribution. Giada is already available on Debian, Ubuntu, Arch Linux and many more.
