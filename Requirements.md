@@ -1,11 +1,11 @@
 Giada is based upon the following libraries:
 
-* RtAudio;
-* RtMidi;
-* FLTK (GUI);
-* Jansson;
-* Libsndfile;
-* Libsamplerate.
+* [RtAudio](https://www.music.mcgill.ca/~gary/rtaudio/);
+* [RtMidi](https://www.music.mcgill.ca/~gary/rtmidi/);
+* [FLTK](http://www.fltk.org/index.php);
+* [Jansson](http://www.digip.org/jansson/);
+* [Libsndfile](http://www.mega-nerd.com/libsndfile/);
+* [Libsamplerate](http://www.mega-nerd.com/SRC/).
 
 These libraries are statically linked: everything you need is inside the binary you have downloaded. Nevertheless things get little different whether you are using Windows or Linux version of Giada.
 
