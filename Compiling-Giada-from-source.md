@@ -64,7 +64,7 @@ e.g. if you want to compile for Linux with VST support, do:
 
 You won't find any VST header into our source package, since we cannot distribute the SDK from Steinberg. To solve this issue:
 
-go to the Steinberg third-party developer support site, login into the developer zone and download VST Audio Plugins SDK (latest version);
-create a new folder (if it does not exist yet) called vst inside giada-[version]-src/src/deps;
-extract all files from the VST SDK package, browse to pluginterfaces/ (it's a directory), grab it and put it inside the new vst folder;
-start compilation and cross your fingers (just kidding, everything will be alright).
+1. go to the Steinberg third-party developer support site, login into the developer zone and download VST Audio Plugins SDK (latest version);
+1. create a new folder (if it does not exist yet) called vst inside giada-[version]-src/src/deps;
+1. extract all files from the VST SDK package, browse to pluginterfaces/ (it's a directory), grab it and put it inside the new vst folder;
+1. start compilation and cross your fingers (just kidding, everything will be alright).
