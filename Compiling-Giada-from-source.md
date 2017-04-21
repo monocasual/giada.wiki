@@ -30,7 +30,7 @@ Optionally, if you want to run the test suite, just do:
 make check
 ```
 
-All unit tests are based on Catch automated test framework, which supports several command-line options. Please take a look at the official documentation to understand the gritty details. The command above will just run the entire test suite.
+All unit tests are based on [Catch automated test framework](https://github.com/philsquared/Catch/), which supports several command-line options. Please take a look at [the official documentation](https://github.com/philsquared/Catch/blob/master/docs/command-line.md) to understand the gritty details. The command above will just run the entire test suite.
 
 ## Debug mode
 
@@ -38,7 +38,7 @@ You may wish to compile Giada in debug mode, which enables asserts. It is disabl
 
 ## Dependencies
 
-Giada is based upon several libraries, as listed in Requirements chapter, with a custom version of RtAudio shipped with the source package. Our hacked RtAudio provides Jack Transport support on Linux, a feature that you wouldn't find in the vanilla release. At the present moment November 2016, version 0.13.1 we suggest you to use the following versions:
+Giada is based upon several libraries, as listed in [Requirements](https://www.giadamusic.com/documentation/show/requirements) chapter, with a custom version of RtAudio shipped with the source package. Our hacked RtAudio provides Jack Transport support on Linux, a feature that you wouldn't find in the vanilla release. At the present moment November 2016, version 0.13.1 we suggest you to use the following versions:
 
 * FLTK — 1.3.[0 or greater];
 * Libsndfile — 1.0.25 or greater;
