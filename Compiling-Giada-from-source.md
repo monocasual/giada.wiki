@@ -34,7 +34,7 @@ All unit tests are based on [Catch automated test framework](https://github.com/
 
 ## Debug mode
 
-You may wish to compile Giada in debug mode, which enables asserts. It is disabled by default. To do that, pass the additional flag --enable-debug to the configuration script.
+You may wish to compile Giada in debug mode, which enables asserts. It is disabled by default. To do that, pass the additional flag `--enable-debug` to the configuration script.
 
 ## Dependencies
 
