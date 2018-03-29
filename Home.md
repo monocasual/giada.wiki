@@ -11,3 +11,5 @@ Giada is a free, minimal, hardcore audio tool for DJs, live performers and elect
 * [Compiling Giada from source](https://github.com/monocasual/giada/wiki/Compiling-Giada-from-source)
 
 * [Developers guidelines](https://github.com/monocasual/giada/wiki/Developers-guidelines)
+
+* [Drafts, proposals, new ideas](https://github.com/monocasual/giada/wiki/Drafts,-proposals,-new-ideas)
