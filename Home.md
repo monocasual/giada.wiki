@@ -1,5 +1,3 @@
-WARNING - WIKI UNDER CONSTRUCTION - please be patient
-
 # Introduction
 
 ![Giada Loop Machine screenshot](http://giadamusic.com/public/img/screenshots/giada-loop-machine-screenshot-14-carousel.jpg)
