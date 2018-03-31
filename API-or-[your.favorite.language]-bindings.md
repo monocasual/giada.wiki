@@ -45,7 +45,7 @@ Embed an interpreter for a scripting language (to be defined). Scripts will be p
 * not lightweight. It requires a full interpreter;
 * not language-agnostic.
 
-## Possible implementation #3: raw TCP sockets
+## Possible implementation #3: language-agnostic API with raw TCP sockets 
 
 Similar to option 1, but we code the whole thing manually with no third party libraries involved. 
 
