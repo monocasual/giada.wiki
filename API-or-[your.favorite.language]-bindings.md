@@ -57,4 +57,5 @@ Similar to option 1, but we code the whole thing manually with no third party li
 ### Cons/doubts
 
 * Low level. It forces us to deal with sockets and such;
+* Not portable;
 * Probably harder to expose Giada methods and objects (i.e. define the protocol);
