@@ -5,7 +5,7 @@ Expose part of the core functionalities of Giada through a public programming in
 
 ## Benefits
 
-* Control Giada through scripts, other external programs, command line tools;
+* Ability to control Giada via scripts, other external programs, command line tools;
 * headless mode for remote control;
 * additional/optional/alternative UIs, e.g. mobile controllers, touch devices, ... .
 
