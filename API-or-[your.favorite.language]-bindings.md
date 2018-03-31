@@ -33,9 +33,9 @@ Use a third party library or framework to bring RESTful functionality to Giada, 
 
 ### Resources
 
-http://pistache.io/
-https://github.com/corvusoft/restbed
-http://cpp-netlib.org/ (dead?)
+http://pistache.io/  
+https://github.com/corvusoft/restbed  
+http://cpp-netlib.org/ (dead?)  
 https://github.com/Stiffstream/restinio (c++14)
 
 ## Possible implementation #2: [XYZ language] bindings
@@ -69,5 +69,5 @@ Similar to option 1, but we code the whole thing manually with no third party li
 
 ### Resources
 
-https://stackoverflow.com/questions/2952733/using-sys-socket-h-functions-on-windows
+https://stackoverflow.com/questions/2952733/using-sys-socket-h-functions-on-windows  
 http://beej.us/guide/bgnet/html/multi/clientserver.html
