@@ -27,7 +27,8 @@ Use a third party library or framework to bring RESTful functionality to Giada, 
 
 #### Pros
 * Language-agnostic. We expose the APIs, you can use your favorite language;
-* Quite lightweight (lighter than option 2).
+* quite lightweight (lighter than option 2);
+* web-friendly. It's easy to build remote, web-based interfaces.
 
 #### Cons/doubts
 * Is the HTTP/s thing a bit of an overkill?
@@ -49,5 +50,15 @@ Embed an interpreter for a scripting language (to be defined). Scripts will be p
 * not language-agnostic.
 
 ### TCP sockets
+
+#### Pros
+
+* This is the most lightweight solution, no third-party dependencies required;
+* Network-ready (as in option 1, yet less out of the box). 
+
+#### Cons/doubts
+
+* Low level. It forces us to deal with sockets and such;
+* Probably harder to expose Giada methods and objects (i.e. define the protocol);
 
 [TO-DO]
