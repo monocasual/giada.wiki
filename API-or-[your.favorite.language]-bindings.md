@@ -15,7 +15,7 @@ Expose part of the core functionalities of Giada through a public programming in
 * No funky dependencies;
 * Cross-platform (Windows, Linux, macOS);
 * C++11 compliant (or above);
-* Ease of maintenance.
+* Easy to maintain. 
 
 ## Possible implementations
 
