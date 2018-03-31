@@ -27,18 +27,23 @@ Use a third party library or framework to bring RESTful functionality to Giada, 
 
 #### Pros
 * Language-agnostic. We expose the APIs, you can use your favorite language;
-
-[TO-DO]
+* Quite lightweight (lighter than option 2).
 
 #### Cons/doubts
 * Is the HTTP/s thing a bit of an overkill?
 * How to handle the asynchronous part?
-
-[TO-DO]
+* How to handle input/output data? Will JSON do the job? (We already have a nice JSON parser, this might be a pro bullet).
 
 ### [XYZ language] bindings
 
-[TO-DO]
+#### Pros
+
+* Probably easier to map C++ -> XYZ language than option 1, especially in terms of data exchange;
+
+#### Cons/doubts
+
+* Not lightweight. It requires a full interpreter (Python, LUA, ...);
+* not language-agnostic.
 
 ### TCP sockets
 
