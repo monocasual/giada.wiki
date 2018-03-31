@@ -21,7 +21,7 @@ Expose part of the core functionalities of Giada through a public programming in
 
 There are basically three ways of doing this. Option 1: provide a set of **language-agnostic API**; option 2: include some **[xyz-language] bindings**. Option 3: **TCP sockets**.
 
-### Language-agnostic API
+### REST-like language-agnostic API
 
 Use a third party library or framework to bring RESTful functionality to Giada, which would turn it into a lightweight REST server. Once launched the main application, programmers would then connect to Giada to make REST-like calls (e.g. `POST giada/channel/13/volume 1.0`). 
 
@@ -51,14 +51,14 @@ Embed an interpreter for a scripting language (to be defined). Scripts will be p
 
 ### TCP sockets
 
+Similar to option 1, but we code the whole thing manually with no third party libraries involved. 
+
 #### Pros
 
-* This is the most lightweight solution, no third-party dependencies required;
+* This is the most lightweight solution, no dependencies required;
 * Network-ready (as in option 1, yet less out of the box). 
 
 #### Cons/doubts
 
 * Low level. It forces us to deal with sockets and such;
 * Probably harder to expose Giada methods and objects (i.e. define the protocol);
-
-[TO-DO]
