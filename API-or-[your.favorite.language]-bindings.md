@@ -31,6 +31,13 @@ Use a third party library or framework to bring RESTful functionality to Giada, 
 * How to handle the asynchronous part?
 * How to handle input/output data? Will JSON do the job? (We already have a nice JSON parser, this might be a pro bullet).
 
+### Resources
+
+http://pistache.io/
+https://github.com/corvusoft/restbed
+http://cpp-netlib.org/ (dead?)
+https://github.com/Stiffstream/restinio (c++14)
+
 ## Possible implementation #2: [XYZ language] bindings
 
 Embed an interpreter for a scripting language (to be defined). Scripts will be parsed by Giada and executed. Programmers will deal with Giada objects and functions translated into the scripting language of choice (e.g. Python: `giada.get_channel(13).set_volume(1.0)`).
@@ -59,3 +66,8 @@ Similar to option 1, but we code the whole thing manually with no third party li
 * Low level. It forces us to deal with sockets and such;
 * Not portable;
 * Probably harder to expose Giada methods and objects (i.e. define the protocol);
+
+### Resources
+
+https://stackoverflow.com/questions/2952733/using-sys-socket-h-functions-on-windows
+http://beej.us/guide/bgnet/html/multi/clientserver.html
