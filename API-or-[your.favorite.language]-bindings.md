@@ -36,13 +36,16 @@ Use a third party library or framework to bring RESTful functionality to Giada, 
 
 ### [XYZ language] bindings
 
+Embed an interpreter for a scripting language (to be defined). Scripts will be parsed by Giada and executed. Programmers will deal with Giada objects and functions translated into the scripting language of choice (e.g. Python: `giada.get_channel(13).set_volume(1.0)`).
+
 #### Pros
 
 * Probably easier to map C++ -> XYZ language than option 1, especially in terms of data exchange;
 
 #### Cons/doubts
 
-* Not lightweight. It requires a full interpreter (Python, LUA, ...);
+* Which interpreter to choose? Python, LUA, JavaScript? Why one over the other?
+* not lightweight. It requires a full interpreter;
 * not language-agnostic.
 
 ### TCP sockets
