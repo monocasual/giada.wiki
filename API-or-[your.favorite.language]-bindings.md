@@ -59,7 +59,8 @@ Similar to option 1, but we code the whole thing manually with no third party li
 ### Pros
 
 * This is the most lightweight solution, no dependencies required;
-* Network-ready (as in option 1, yet less out of the box). 
+* Network-ready (as in option 1, yet less out of the box);
+* Language agnostic.
 
 ### Cons/doubts
 
