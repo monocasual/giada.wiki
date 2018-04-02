@@ -14,7 +14,7 @@ Expose part of the core functionalities of Giada through a public programming in
 * Lightweight, as much as possible;
 * No funky dependencies;
 * Cross-platform (Windows, Linux, macOS);
-* C++11 compliant (or above);
+* C++11 compliant;
 * Easy to maintain. 
 
 ## Possible implementation #1: REST-like language-agnostic API
