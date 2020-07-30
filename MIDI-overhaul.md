@@ -6,9 +6,9 @@ I think this situation calls for a firm definition of what needs to be done, in 
 ### 1. kernelMidi - Direct interface to RtMidi
 This should handle bidirectional connections to all (user-selected) MIDI devices present in the system (All by default).
 This also means parsing messages into instances of an omnipotent class (something like midiEvent, but universal to Giada's needs).
-Finally, should take care of low-level interpretation and validation of incoming messages (Buffering longer messages, running status etc).
+Finally, should take care of low-level interpretation and validation of incoming messages (Buffering longer messages, running status, RealTime messages stuffed inside other messages etc).
 
-If it comes to sending messages out, kernelMidi should handle low-level stuff like queueing (if necessary?), or running status optimizations. 
+If it comes to sending messages out, kernelMidi should handle low-level stuff like queueing (if necessary?), or running status optimizations, prioritizing RealTime messages. 
 
 ### 2. midiDispatcher - Message relay
 
@@ -39,6 +39,14 @@ Depending on Master / Slave mode, midiClock should register itself as a sender o
 Internally I think that midiClock should always generate its MTC and MC info for simplicity - but possibly not routed to anywhere.
 There are scenarios that might use both receiving and sending sync. One I can think of is when MTC sync is arriving from some other application. Meanwhile, some controllers would still happily use MIDI Clock pulses for keeping track of tempo. 
 
+### 4. midiDevice
+This is more of a thought experiment. midiDevice would act as a, well, MIDI device that is Giada itself. We can define a bunch of commands, still complying with MIDI standard, to do some extra stuff in Giada, or use existing commands, like "Song Select", or "Reset".
+On the other hand, we prefer binding existing keys and knobs to functions in Giada, and it's hard to force hardware equipment to send new commands. It is quite possible with OS though, and maybe this is a viable alternative against developing a full blown API.
+Anyway, in order to accept custom messages, one must obtain a hexadecimal manufacturer ID licensed from MMA. OR use this:
+`Educational Use  0x7D`
+"This ID is for educational or development use only, and should never appear in a commercial design. "
+So unless Giada stays non-commercial, I guess we're free to use it.
+
 ## Implementation
 
 Now this is tough and I would love some feedback from people who actually know C++ :D 
@@ -49,16 +57,28 @@ A **midiMessage class** that would contain the following:
 * string (int?) sender
 * double timestamp (adjusted with callback_ "t" parameter, for later delay recalculation)
 * std::vector msg  (original message, for handling SysEx with variable format)
-* int msgType (NoteOnOff, CC, SysEx, Clock, whatnot)
-* int channel
-* int valueMSB (first data byte, like NoteOn note number)
-* int valueLSB (second data byte, like NoteOn velocity)
-* int value    (Both data bytes calculated into a single value) (Or maybe a class function to calculate it when needed?)
+* int msgType (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...)
 
+Class Functions (is that what you call 'em?)
+getChannel, getCCchannel, getNoteChannel (all the same)
+getNoteNumber, getCCcontrollerNumber
+getNoteVelocity, getCCvalue
+getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
+getMidiClock (Start, Stop, Continue, Clock)
+getSysExByte(n)
 
-**ParseRaw()** should also end up here. (Maybe should have an option to return error if message too short, but only if we prove it necessary)
+ParseRaw(), creating a midiMessage instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
 
 ParseRaw should also apply fixes like NoteOff when received NoteOn with Velocity = 0;
+
+createNoteOn, createNoteOff
+createCC
+createMTCQF (quarter-frame)
+createMTCFF (full frame)
+createSysEx
+create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
+
+Although I don't like word "create" in this context.. Any suggestions are welcome.
 
 ****
 
@@ -75,7 +95,7 @@ _callback__ should probably handle running status, because this is a job that ne
 
 **send** - pretty much self-explanatory, accepts std::vector with a message and recipient info (some sort of address?)
 
-Another overload of _send_ could accept midiMessage instead of a vector and code it itself.
+Another overload of _send_ could accept midiMessage instead of a vector.
 
 ### midiDispatcher
 
