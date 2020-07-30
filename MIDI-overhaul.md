@@ -3,12 +3,20 @@ I think this situation calls for a firm definition of what needs to be done, in 
 
 ## Layer Stack
 
-### 1. kernelMidi - Direct interface to RtMidi
+### 1. kernelMidi - Direct interface to RtMidi (outside world)
 This should handle bidirectional connections to all (user-selected) MIDI devices present in the system (All by default).
-This also means parsing messages into instances of an omnipotent class (something like midiEvent, but universal to Giada's needs).
+This also means parsing messages into instances of an omnipotent class (midiMsg).
 Finally, should take care of low-level interpretation and validation of incoming messages (Buffering longer messages, running status, RealTime messages stuffed inside other messages etc).
 
 If it comes to sending messages out, kernelMidi should handle low-level stuff like queueing (if necessary?), or running status optimizations, prioritizing RealTime messages. 
+
+### 1.5. midiSocket - Universal MIDI interfaces for external devices and internal entities 
+
+Since we're dealing with MIDI communication with outside world AND various entities inside Giada (channels, clock, VSTs...), in order to make thing much easier on higher levels, each MIDI sender and receiver must have its own socket, be it a sample channel or MIDI keyboard. This way, it will be much easier to send message x to receiver y, without handling low-level stuff each time.
+
+Each receiver must have its own public socket that can get called to parse an incoming message. A pointer to a midiSocket instance should act as a recipient address (please correct me if this is nonsense).
+
+Sending should also be handled by object's own socket, that will always pass the message do midiDispatcher. However socket will have to add a timestamp (optionally) and sender's midiSocket pointer (address).
 
 ### 2. midiDispatcher - Message relay
 
@@ -21,6 +29,9 @@ In other words, it's a responsibility of a recipient or sender to "register" or 
 With this thing in place, many recipients will be free from messages they don't want and simplify logic of non-midi-related modules. 
 
 ### 3a. midiController - Musical controller hub
+
+NOTE: This is completely unrelated to existing midiController.cpp.
+
 midiController should basically manipulate midiDispatcher's Table according to circumstances: what is ready to accept commands, what commands are anticipated and what can provide them. It should also take into account modes the devices are currently in.
 
 According to my crazy rant [here](https://www.giadamusic.com/forum/viewtopic.php?p=2567#p2567), I believe that capabilities of any physical MIDI controller can be vastly expanded by offering different "modes" for any given controller.
@@ -37,10 +48,9 @@ There are two ways to achieve this, each with its shortcomings.
 ### 3b. midiClock
 Depending on Master / Slave mode, midiClock should register itself as a sender or recipient (or both) of sync information.
 
-Internally I think that midiClock should always generate its MTC and MC messages, unless a specific type is sourced from the outside. At the end of a day, the worst that would happen is generating sync messages that are routed to nowhere.
+Internally I think that midiClock should always generate its MTC and MC messages, unless a specific type is sourced from the outside. At the end of a day, the worst that could happen is generating sync messages that are discarded by Dispatcher.
 
 There are scenarios that might use both receiving and sending sync. One I can think of is when MTC sync is arriving from some other application. Meanwhile, some controllers would still happily use MIDI Clock pulses for keeping track of tempo. 
-
 
 midiClock should of course do stuff like changing transport states, BPM and currentFrame to keep in line with received messsages.
 
@@ -55,53 +65,42 @@ Anyway, in order to accept custom messages, one must obtain a hexadecimal manufa
 
 "This ID is for educational or development use only, and should never appear in a commercial design. "
 
-So unless Giada stays non-commercial, I guess we're free to use it.
+So unless Giada stays non-commercial, I guess we're free to use it. Another permitted possibility is to use one of the existing vendor's ID, if we are willing to use a subset of their custom commands, however no other custom command can be introduced in this case.
 
 ## Implementation
 
 Now this is tough and I would love some feedback from people who actually know C++ :D 
 
-### midiMessage
+### midiMsg
 
-A **midiMessage class** that would contain the following:
-* string (int?) sender
-* double timestamp (adjusted with callback_ "t" parameter, for later delay recalculation)
-* std::vector msg  (original message, for handling SysEx with variable format)
-* int msgType (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...)
+A **midiMsg class** that would contain the following:
+* midiSocket pointer **sender**
+* double **timestamp** (adjusted with kernelMidi::callback_ "t" parameter, for later delay recalculation)
+* std::vector **msg**  (original message, for handling SysEx with variable format)
+* int **msgType** (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...) (So far I see no use for this)
 
 Class Functions (is that what you call 'em?)
 
-getChannel, getCCchannel, getNoteChannel (all the same)
+* getChannel, getCCchannel, getNoteChannel (all the same)
+* getNoteNumber, getCCNumber
+* getNoteVelocity, getCCvalue
+* getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
+* getMidiClock (Start, Stop, Continue, Clock)
+* getSysExByte(n)
+* getDelay()
 
-getNoteNumber, getCCcontrollerNumber
-
-getNoteVelocity, getCCvalue
-
-getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
-
-getMidiClock (Start, Stop, Continue, Clock)
-
-getSysExByte(n)
-
-getDelay()
-
-
-ParseRaw(), creating a midiMessage instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
+* ParseRaw(), creating a midiMsg instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
 
 ParseRaw should also apply fixes like NoteOff when received NoteOn with Velocity = 0;
 
+A bunch of functions for building midiMsg instances from integers, mostly for sending data out.
 
-createNoteOn, createNoteOff
-
-createCC
-
-createMTCQF (quarter-frame)
-
-createMTCFF (full frame)
-
-createSysEx
-
-create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
+* createNoteOn, createNoteOff
+* createCC
+* createMTCQF (quarter-frame)
+* createMTCFF (full frame)
+* createSysEx
+* create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
 
 Although I don't like word "create" in this context.. Any suggestions are welcome.
 
@@ -110,20 +109,61 @@ Although I don't like word "create" in this context.. Any suggestions are welcom
 "I don't know much, but I know this":
 I ultimately aim to have a working set of the following functions:
 
-**callback_** - a collection of these, I presume. They all should call a _globalReceive_ function, passing all its arguments and sender indentifier.
-
+* **callback_** - a collection of these, I presume. They all should call a _globalReceive_ function, passing all its arguments and sender indentifier.
 _callback__ should probably handle running status, because this is a job that needs to be done per device.
 
-**globalReceive_** - a function that parses incoming messages into a neat midiMessage instance and send everything it knows to Dispatcher.
-
-**send** - pretty much self-explanatory, accepts std::vector with a message and recipient info (some sort of address?)
+* **globalReceive_** - a function that parses incoming messages into a neat midiMessage instance and send everything it knows to Dispatcher.
+* **send** - pretty much self-explanatory, gets called by midiSocket to send stuff outside, to a specified output.
 
 Another overload of _send_ could accept midiMessage instead of a vector.
 
+### midiSocket
+
+a **midiSocket** should be an object with a callable function, being a part of an MIDI-aware object. That function should accept a MIDI message, parse it and apply actions accordingly.
+There will be a few types of midiSockets, which should be compatible with each other in terms of input, hence always handled the same way by Dispatcher.
+midiSocket should also have a function that passes data to midiDispatcher, but adds relevant data (timestamp, sender's midiSocket pointer).
+
+A pointer to a midiSocket will also act as a unique address to a MIDI message recipient or sender.
+
+I'm not sure how do I implement such stuff just yet, but a few types of midiSockets are needed:
+
+* For communication with external devices (hardware or virtual, via RtMidi)
+* For applying actions to Channels
+* For midiClock
+* For VSTs (no idea how to do it) 
+* For GUI, transport and all global affairs
+
 ### midiDispatcher
 
-I'm tired, finish it later.
+A **dispatchTableItem** class containing:
+* vector of midiSocket pointers **senders** - a list of all accepted or excluded senders, can be empty
+* bool **whitelist** - defines whether _senders_ is a whitelist or blacklist
+* midiMsgFilter **midiMsgFilter** - an instance of _midiMsgFilter_ class, defining what messages are to be forwarded
+* midiSocket **receiver** - A way to tell where exactly the message should go 
+
+The key tables:
+* list / array / vector? of dispatchTableItems **dispatchTable** 
+* list / array / vector? of dispatchTableItems **dispatchTableEx** - a table for exclusive recipients of certain messages.
+
+_DispatchTableEx_ should be consulted first, and if there wasn't any match, the message should be relayed according to _dispatchTable_.
+More than one match in dispatchTable is permitted and executed.
+
+And a bunch of functions:
+* **dispatch** - THE function to send messages with. Should look up its tables and pass it around, or to a specified recipient. Returns a list of recipients.
+* **register** - adds a new entry to its tables
+* **unregister** - removes a specific entry from tables, or all entries related to a specified midiSocket pointer. Should not complain if there was nothing to remove from the tables.
+
+**midiMsgFilter** is a tiny class of objects that allow for almost unlimited flexibility in filtering incoming MIDI messages. It should contain:
+* vector **Template** - a vector of bytes, with corresponding bits that are anticipated
+* vector **Mask** - a vector of binary mask of relevant bits.
+
+The reason for this is that MIDI messages often have valuable information, like channel number, stored in a nibble of some byte. After all, MIDI standard tend to revolve around binary masks.
+
+The most common filters will be defined in a header file (?) for later use, like CC, NoteOn, RealTime (Clock) etc. 
+
+midiMsgFilter class should also implement a function that checks a midiMsg for a match (this is why I find messageType in midiMsg pointless).
 
 ## Resources
 
 http://midi.teragonaudio.com/tech/midispec.htm - A great MIDI protocol specification (unofficial though)
+https://www.cprogramming.com/tutorial/function-pointers.html - An article about function pointers (for midiSocket)
