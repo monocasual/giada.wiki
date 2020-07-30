@@ -1,1 +1,2 @@
 * [API/[your-favorite-language] bindings](https://github.com/monocasual/giada/wiki/API-or-%5Byour.favorite.language%5D-bindings) - Let's power up Giada with a set of public and hopefully language-agnostic APIs. Originally proposed and discussed [here](https://github.com/monocasual/giada/issues/171).
+* [MIDI Overhaul](https://github.com/monocasual/giada/wiki/MIDI-overhaul) - A plan to build a sustainable and expandable, hack-free MIDI subsystem for all current and future needs.
