@@ -76,7 +76,7 @@ Now this is tough and I would love some feedback from people who actually know C
 A **midiMsg class** that would contain the following:
 * midiSocket pointer **sender**
 * double **timestamp** (adjusted with kernelMidi::callback_ "t" parameter, for later delay recalculation)
-* std::vector **msg**  (original message, for handling SysEx with variable format)
+* std::vector **msg**  (original message)
 * int **msgType** (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...) (So far I see no use for this)
 
 Class Functions (is that what you call 'em?)
