@@ -97,10 +97,6 @@ create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
 
 Although I don't like word "create" in this context.. Any suggestions are welcome.
 
-
-
-****
-
 ### kernelMidi
 
 "I don't know much, but I know this":
