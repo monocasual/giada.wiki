@@ -86,7 +86,7 @@ Class Functions (is that what you call 'em?)
 * getNoteVelocity, getCCvalue
 * getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
 * getMidiClock (Start, Stop, Continue, Clock)
-* getSysExByte(n)
+* getByte(n), getSysExByte(n)
 * getDelay()
 
 * ParseRaw(), creating a midiMsg instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
