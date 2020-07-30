@@ -165,5 +165,5 @@ midiMsgFilter class should also implement a function that checks a midiMsg for a
 
 ## Resources
 
-http://midi.teragonaudio.com/tech/midispec.htm - A great MIDI protocol specification (unofficial though)
-https://www.cprogramming.com/tutorial/function-pointers.html - An article about function pointers (for midiSocket)
+* http://midi.teragonaudio.com/tech/midispec.htm - A great MIDI protocol specification (unofficial though)
+* https://www.cprogramming.com/tutorial/function-pointers.html - An article about function pointers (for midiSocket)
