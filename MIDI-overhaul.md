@@ -36,8 +36,10 @@ There are two ways to achieve this, each with its shortcomings.
 
 ### 3b. midiClock
 Depending on Master / Slave mode, midiClock should register itself as a sender or recipient (or both) of sync information.
-Internally I think that midiClock should always generate its MTC and MC info for simplicity - but possibly not routed to anywhere.
+Internally I think that midiClock should always generate its MTC and MC messages, unless a specific type is sourced from the outside. At the end of a day, the worst that would happen is generating sync messages that are routed to nowhere.
 There are scenarios that might use both receiving and sending sync. One I can think of is when MTC sync is arriving from some other application. Meanwhile, some controllers would still happily use MIDI Clock pulses for keeping track of tempo. 
+
+midiClock should of course do stuff like changing transport states, BPM and currentFrame to keep in line with received messsages.
 
 ### 4. midiDevice
 This is more of a thought experiment. midiDevice would act as a, well, MIDI device that is Giada itself. We can define a bunch of commands, still complying with MIDI standard, to do some extra stuff in Giada, or use existing commands, like "Song Select", or "Reset".
