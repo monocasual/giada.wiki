@@ -62,25 +62,42 @@ A **midiMessage class** that would contain the following:
 * int msgType (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...)
 
 Class Functions (is that what you call 'em?)
+
 getChannel, getCCchannel, getNoteChannel (all the same)
+
 getNoteNumber, getCCcontrollerNumber
+
 getNoteVelocity, getCCvalue
+
 getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
+
 getMidiClock (Start, Stop, Continue, Clock)
+
 getSysExByte(n)
+
+getDelay()
+
 
 ParseRaw(), creating a midiMessage instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
 
 ParseRaw should also apply fixes like NoteOff when received NoteOn with Velocity = 0;
 
+
 createNoteOn, createNoteOff
+
 createCC
+
 createMTCQF (quarter-frame)
+
 createMTCFF (full frame)
+
 createSysEx
+
 create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
 
 Although I don't like word "create" in this context.. Any suggestions are welcome.
+
+
 
 ****
 
