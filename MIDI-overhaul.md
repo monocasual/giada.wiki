@@ -1,3 +1,6 @@
+Discussion here: [https://github.com/monocasual/giada/issues/375](https://github.com/monocasual/giada/issues/375)
+
+
 I feel that an editable space for gathering all MIDI enhancements would be really desirable. Many changes that are already accepted, or merely proposed by me so far, often rely on other changes being made first.
 I think this situation calls for a firm definition of what needs to be done, in what order, and how.
 
