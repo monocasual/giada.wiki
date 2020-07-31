@@ -177,11 +177,6 @@ The most common filters will be defined in a header file (?) for later use, like
 
 midiMsgFilter class should also implement a function that checks a midiMsg for a match (this is why I find messageType in midiMsg pointless).
 
-## Troubles to solve
-
-1. What should create midiSockets of external devices? What should keep them for future use?
-2. Should midiSockets be buffered? There are event buffers in place right now.
-
 ## Implementation stages
 
 As a rule, each stage, once is finished, must be of a release quality, so it can be merged into Master without breaking stuff
@@ -253,6 +248,13 @@ IF we think that's a great idea, might as well implement it at the very end.
 ### Stage 10 - Pack up a motorbike and go for a trip to Italy
 
 Have a drink or two. ;)
+
+
+## Troubles to solve
+
+1. What should create midiSockets of external devices? What should keep them for future use?
+2. Should midiSockets be buffered? There are event buffers in place right now.
+
 
 ## Resources
 
