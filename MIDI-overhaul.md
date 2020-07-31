@@ -3,20 +3,20 @@ I think this situation calls for a firm definition of what needs to be done, in 
 
 ## Layer Stack
 
-### 1. kernelMidi - Direct interface to RtMidi (outside world)
+### 1. midiPorts - Direct interface to RtMidi (based on kernelMidi)
 This should handle bidirectional connections to all (user-selected) MIDI devices present in the system (All by default).
 This also means parsing messages into instances of an omnipotent class (midiMsg).
 Finally, should take care of low-level interpretation and validation of incoming messages (Buffering longer messages, running status, RealTime messages stuffed inside other messages etc).
 
-If it comes to sending messages out, kernelMidi should handle low-level stuff like queueing (if necessary?), or running status optimizations, prioritizing RealTime messages. 
+If it comes to sending messages out, midiPorts should handle low-level stuff like queueing (if necessary?), or running status optimizations, prioritizing RealTime messages. 
 
 ### 1.5. midiSocket - Universal MIDI interfaces for external devices and internal entities 
 
-Since we're dealing with MIDI communication with outside world AND various entities inside Giada (channels, clock, VSTs...), in order to make thing much easier on higher levels, each MIDI sender and receiver must have its own socket, be it a sample channel or MIDI keyboard. This way, it will be much easier to send message x to receiver y, without handling low-level stuff each time.
+Since we're dealing with MIDI communication with outside world AND various entities inside Giada (channels, clock, VSTs...), in order to make thing much easier on higher levels, each MIDI sender and receiver must have its own socket, be it a sample channel or MIDI keyboard. This way, it will be much easier to send message x to receiver y, without handling specific low-level stuff each time. It may even be used to send data between channels!
 
 Each receiver must have its own public socket that can get called to parse an incoming message. A pointer to a midiSocket instance should act as a recipient address (please correct me if this is nonsense).
 
-Sending should also be handled by object's own socket, that will always pass the message do midiDispatcher. However socket will have to add a timestamp (optionally) and sender's midiSocket pointer (address).
+Sending should also be handled by object's own socket, that will always forward a message do midiDispatcher. However socket will have to add a timestamp (optionally) and sender's midiSocket pointer (address).
 
 ### 2. midiDispatcher - Message relay
 
@@ -104,7 +104,7 @@ A bunch of functions for building midiMsg instances from integers, mostly for se
 
 Although I don't like word "create" in this context.. Any suggestions are welcome.
 
-### kernelMidi
+### midiPorts
 
 "I don't know much, but I know this":
 I ultimately aim to have a working set of the following functions:
@@ -115,15 +115,22 @@ _callback__ should probably handle running status, because this is a job that ne
 * **globalReceive_** - a function that parses incoming messages into a neat midiMessage instance and send everything it knows to Dispatcher.
 * **send** - pretty much self-explanatory, gets called by midiSocket to send stuff outside, to a specified output.
 
-Another overload of _send_ could accept midiMessage instead of a vector.
+Maybe instead of creating a bunch of _callback_ and _globalReceive__, there might be be a viable way to pass sender port's identity to a single callback function, using an optional _userData_ pointer.
+
+`void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
+`typedef void(* RtMidiCallback )(double timeStamp, std::vector< unsigned char > *message, void *userData)`
 
 ### midiSocket
 
-a **midiSocket** should be an object with a callable function, being a part of an MIDI-aware object. That function should accept a MIDI message, parse it and apply actions accordingly.
-There will be a few types of midiSockets, which should be compatible with each other in terms of input, hence always handled the same way by Dispatcher.
-midiSocket should also have a function that passes data to midiDispatcher, but adds relevant data (timestamp, sender's midiSocket pointer).
+A **midiSocket** should be an object with a callable function, being a part of each MIDI-aware object. That function should accept a MIDI message, parse it and apply actions accordingly.
+
+midiSocket should also have a "send" function that passes data to midiDispatcher, but adds relevant data (timestamp, sender's midiSocket pointer).
 
 A pointer to a midiSocket will also act as a unique address to a MIDI message recipient or sender.
+
+Upon creation of midiSocket, if applicable, a in/out port pair in midiPorts should be opened and bound to this socket.
+
+There will be a few types of midiSockets, which should be compatible with each other in terms of input, hence always handled the same way by Dispatcher.
 
 I'm not sure how do I implement such stuff just yet, but a few types of midiSockets are needed:
 
@@ -162,6 +169,11 @@ The reason for this is that MIDI messages often have valuable information, like 
 The most common filters will be defined in a header file (?) for later use, like CC, NoteOn, RealTime (Clock) etc. 
 
 midiMsgFilter class should also implement a function that checks a midiMsg for a match (this is why I find messageType in midiMsg pointless).
+
+## Troubles to solve
+
+1. What should create midiSockets of external devices? What should keep them for future use?
+2. Should midiSockets be buffered? There are event buffers in place right now.
 
 ## Resources
 
