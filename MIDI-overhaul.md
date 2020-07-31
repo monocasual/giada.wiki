@@ -118,6 +118,7 @@ _callback__ should probably handle running status, because this is a job that ne
 Maybe instead of creating a bunch of _callback_ and _globalReceive__, there might be be a viable way to pass sender port's identity to a single callback function, using an optional _userData_ pointer.
 
 `void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
+
 `typedef void(* RtMidiCallback )(double timeStamp, std::vector< unsigned char > *message, void *userData)`
 
 ### midiSocket
@@ -174,6 +175,71 @@ midiMsgFilter class should also implement a function that checks a midiMsg for a
 
 1. What should create midiSockets of external devices? What should keep them for future use?
 2. Should midiSockets be buffered? There are event buffers in place right now.
+
+## Implementation stages
+
+As a rule, each stage, once is finished, must be of a release quality, so it can be merged into Master without breaking stuff
+
+### Stage 1 - upgrade kernelMidi to midiPorts
+
+in terms of communication with outside world, _kernelMidi_ should be replaced with _midiPorts_. Still only one input and one output port should remain. _kernelMidi_ should stay for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
+
+### Stage 2 - midiSockets and midiDispatcher
+
+I think there is no way around it, both should appear at the same time. _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
+Channels will talk to _midiDispatcher_ directly.
+
+Still one input and output port though.
+
+### Stage 3 - Multiple MIDI ports support
+
+With stage 1 ready, multiple ports can be created for handling all sorts of stuff - where does clock come from, which port is an input of a MIDI channel etc.
+
+This will also involve some tinkering with GUI.
+
+### Stage 4 - midiController - basic stuff
+
+_midiController_ should take over creation of most of the _midiDispatcher_ bindings, that were previously hardcoded in Stage 2.
+
+Lightning support should go here, hence completely removing _kernelMidi_ at this point. 
+
+Channels should talk to _midiController_ at this point, not with Dispatcher directly.
+
+midiController and sampleController should be renamed to midiControl and sampleControl. ;)
+
+### Stage 5 - Expanding giadamap format, updating existing ones + a new one
+
+A support for "controller modes" should start with a good definition of what controllers can do and how do we code it into a neat human-editable file. A definition of these things will take a lot of time, and will probably be created during spare time in advance.
+
+I think giadamaps might be essentially scrapped in favour of a new, more low-level format, essentially a protocol description. For example, instead of defining what bytes must be sent for "stop" event, let _midiController_ know how to turn red light on, and handle it itself. 
+
+Also, more elastic message templates should be in place, we don't know what's behind the corner.
+
+Giada should be able to read these files at this point, but still do nothing about it.
+
+Can't wait to make a giadamap for [Livid CNTRL:R](http://lividinstruments.com/products/cntrlr/)!
+
+### Stage 6 - midiController - transition to new giadamaps
+
+At last, we give _midiController_ a touch of "intelligence". Using only information about the controller's capability, _midiController_ should be able to handle lightning, auto binding of channels to controller buttons, auto binding controllers to Giada channels and whatever else we think of.
+
+At this points, users might start to notice any difference :D
+
+This should be developed with Controller Modes in mind, just assign them all to a single category "generic" for now.
+
+### Stage 7 - midiController - Controller Modes
+
+At this point controller modes should already be well defined (stage 5). It's time to actually implement them. Enough of boring Launchpad merely for starting and stopping loops, let's use it as a drumpad, keyboard, faders and more!
+
+midiController should be able to switch controller modes according to circumstances in GUI. #221 would be really handy.
+
+### Stage 8 - midiDevice (optional)
+
+IF we think that's a great idea, might as well implement it at the very end.
+
+### Stage 9 - Pack up a motorbike and go for a trip to Italy
+
+Have a drink or two. ;)
 
 ## Resources
 
