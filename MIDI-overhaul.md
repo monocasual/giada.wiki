@@ -58,7 +58,10 @@ There are scenarios that might use both receiving and sending sync. One I can th
 midiClock should of course do stuff like changing transport states, BPM and currentFrame to keep in line with received messsages.
 
 ### 4. midiDevice
-This is more of a thought experiment. midiDevice would act as a, well, MIDI device that is Giada itself. We can define a bunch of commands, still complying with MIDI standard, to do some extra stuff in Giada, or use existing commands, like "Song Select", or "Reset".
+
+_midiDevice_ would be an entity supporting incoming MIDI events that are global, or affect the program itself in any way. The obvious example are currently supported global midi bindings.
+
+But this can expand much further. _midiDevice_ could act as a, well, MIDI device that is Giada itself. We can define a bunch of commands, still complying with MIDI standard, to do some extra stuff in Giada, or use existing commands, like "Song Select", or "Reset".
 
 On the other hand, we prefer binding existing keys and knobs to functions in Giada, and it's hard to force hardware equipment to send new commands. It is quite possible with OS though, and maybe this is a viable alternative against developing a full blown API.
 
@@ -187,10 +190,13 @@ As a rule, each stage, once is finished, must be of a release quality, so it can
 
 in terms of communication with outside world, _kernelMidi_ should be replaced with _midiPorts_. Still only one input and one output port should remain. _kernelMidi_ should stay for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
 
-### Stage 2 - midiSockets and midiDispatcher
+### Stage 2 - midiSockets, midiDispatcher and midiDevice
 
-I think there is no way around it, both should appear at the same time. _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
+I think there is no way around it, all should appear at the same time. _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
+
 Channels will talk to _midiDispatcher_ directly.
+
+midiDevice in this stage will be merely a stub, accepting MIDI commands related to transport and other currently available global bindings.
 
 Still one input and output port though.
 
@@ -200,7 +206,11 @@ With stage 1 ready, multiple ports can be created for handling all sorts of stuf
 
 This will also involve some tinkering with GUI.
 
-### Stage 4 - midiController - basic stuff
+### Stage 4 - midiClock
+
+A new midiClock module with MTC / MC master or slave support. Only for syncing with transport for now. New entries in config menu will be necessary to set this up.
+
+### Stage 5 - midiController - basic stuff
 
 _midiController_ should take over creation of most of the _midiDispatcher_ bindings, that were previously hardcoded in Stage 2.
 
@@ -210,7 +220,7 @@ Channels should talk to _midiController_ at this point, not with Dispatcher dire
 
 midiController and sampleController should be renamed to midiControl and sampleControl. ;)
 
-### Stage 5 - Expanding giadamap format, updating existing ones + a new one
+### Stage 6 - Expanding giadamap format, updating existing ones + a new one
 
 A support for "controller modes" should start with a good definition of what controllers can do and how do we code it into a neat human-editable file. A definition of these things will take a lot of time, and will probably be created during spare time in advance.
 
@@ -222,7 +232,7 @@ Giada should be able to read these files at this point, but still do nothing abo
 
 Can't wait to make a giadamap for [Livid CNTRL:R](http://lividinstruments.com/products/cntrlr/)!
 
-### Stage 6 - midiController - transition to new giadamaps
+### Stage 7 - midiController - transition to new giadamaps
 
 At last, we give _midiController_ a touch of "intelligence". Using only information about the controller's capability, _midiController_ should be able to handle lightning, auto binding of channels to controller buttons, auto binding controllers to Giada channels and whatever else we think of.
 
@@ -230,17 +240,17 @@ At this points, users might start to notice any difference :D
 
 This should be developed with Controller Modes in mind, just assign them all to a single category "generic" for now.
 
-### Stage 7 - midiController - Controller Modes
+### Stage 8 - midiController - Controller Modes
 
 At this point controller modes should already be well defined (stage 5). It's time to actually implement them. Enough of boring Launchpad merely for starting and stopping loops, let's use it as a drumpad, keyboard, faders and more!
 
 midiController should be able to switch controller modes according to circumstances in GUI. #221 would be really handy.
 
-### Stage 8 - midiDevice (optional)
+### Stage 9 - midiDevice (optional)
 
 IF we think that's a great idea, might as well implement it at the very end.
 
-### Stage 9 - Pack up a motorbike and go for a trip to Italy
+### Stage 10 - Pack up a motorbike and go for a trip to Italy
 
 Have a drink or two. ;)
 
