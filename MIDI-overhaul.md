@@ -185,19 +185,30 @@ midiMsgFilter class should also implement a function that checks a midiMsg for a
 
 As a rule, each stage, once is finished, must be of a release quality, so it can be merged into Master without breaking stuff
 
-### Stage 1 - upgrade kernelMidi to midiPorts
+### Stage 1 - upgrade kernelMidi to midiPorts; midiMsg
 
-in terms of communication with outside world, _kernelMidi_ should be replaced with _midiPorts_. Still only one input and one output port should remain. _kernelMidi_ should stay for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
+In terms of communication with outside world, _kernelMidi_ should be replaced with _midiPorts_. Still only one input and one output port should remain. _kernelMidi_ should stay for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
+
+This calls for implementation of _midiMsg_ along, but with a compatibility functions with old ways of passing midiEvents around (or conversion of everything into _midiMsg_, whichever seems easier).
+
+_midiPorts_ should implement:
+* creating and maintaining multiple in/out port pairs. Up to two will be created, for currently supported MIDI input and output.
+* a Zero Velocity fix: NoteOn with velocity = 0 -> NoteOff.
+* dealing with running status
 
 ### Stage 2 - midiSockets, midiDispatcher and midiDevice
 
-I think there is no way around it, all should appear at the same time. _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
+I think there is no way around it, all should appear at the same time.
 
-Channels will talk to _midiDispatcher_ directly.
+_midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
 
-midiDevice in this stage will be merely a stub, accepting MIDI commands related to transport and other currently available global bindings.
+Channels will talk to their sockets, that in turn will pass data to _midiDispatcher_ from now on.
+
+_midiDevice_ at this stage will be merely a stub, accepting MIDI commands related to transport and other currently available global bindings.
 
 Still one input and output port though.
+
+After this is done, some requests can be fulfilled, like CC support in Action editor, multi-channel support in MIDI chanels.
 
 ### Stage 3 - Multiple MIDI ports support
 
@@ -207,23 +218,25 @@ This will also involve some tinkering with GUI.
 
 ### Stage 4 - midiClock
 
-A new midiClock module with MTC / MC master or slave support. Only for syncing with transport for now. New entries in config menu will be necessary to set this up.
+A new midiClock module with MTC / MC master or slave support, relieving _clock.cpp_ from this chore. Only for syncing with transport for now. New entries in config menu will be necessary to set this up.
+
+_midiPorts_ should get an upgrade: Checking incoming messages for RealTime bytes, like Midi Clock (those CAN be placed anywhere, even in the middle of SysEx). Should a RealTime byte occur inside a message, it should be stripped off its main body and sent to Dispatcher first.
 
 ### Stage 5 - midiController - basic stuff
 
-_midiController_ should take over creation of most of the _midiDispatcher_ bindings, that were previously hardcoded in Stage 2.
+_midiController_ should take over creation of channel <-> _midiDispatcher_ bindings, that were previously hacked in Stage 2.
 
 Lightning support should go here, hence completely removing _kernelMidi_ at this point. 
 
-Channels should report their status to _midiController_, so it can create relevant Dispatcher registrations.
+Channels should report their status to _midiController_, so it can create relevant Dispatcher registrations and lightning feedback.
 
-midiController and sampleController should be renamed to midiControl and sampleControl. ;)
+Existing midiController and sampleController should be renamed to midiControl and sampleControl. ;)
 
 ### Stage 6 - Expanding giadamap format, updating existing ones + a new one
 
-A support for "controller modes" should start with a good definition of what controllers can do and how do we code it into a neat human-editable file. A definition of these things will take a lot of time, and will probably be created during spare time in advance.
+A support for "controller modes" should start with a good definition of what controllers can do and how do we code it into a neat human-editable file. A definition of these things will take a lot of time, and will probably be created in advance.
 
-I think giadamaps might be essentially scrapped in favour of a new, more low-level format, essentially a protocol description. For example, instead of defining what bytes must be sent for "stop" event, let _midiController_ know how to turn red light on, and handle it itself. 
+I think giadamaps might get scrapped in favour of a new, more low-level format, essentially a protocol description. For example, instead of defining what bytes must be sent for "stop" event, let _midiController_ know how to turn red light on, and handle it itself. 
 
 Also, more elastic message templates should be in place, we don't know what's behind the corner.
 
@@ -249,11 +262,18 @@ midiController should be able to switch controller modes according to circumstan
 
 IF we think that's a great idea, we might expand midiDevice to accept more commands. 
 
+### Stage 10 - get wild with new possibilities
+
+So many stuff to do!
+* Instrument and Chopper mode, driven by MIDI channels through inter-channel bindings
+* 
+
 ## Troubles to solve
 
 1. What should create midiSockets of external devices? What should keep them for future use?
 2. Should midiSockets be buffered? There are event buffers in place right now.
 3. VSTs are barely touched in this document. Isn't there anything missing?
+4. Is threading any of our concern?
 
 
 ## Resources
