@@ -264,9 +264,12 @@ IF we think that's a great idea, we might expand midiDevice to accept more comma
 
 ### Stage 10 - get wild with new possibilities
 
-So many stuff to do!
+Some ideas off the top of my head:
+
 * Instrument and Chopper mode, driven by MIDI channels through inter-channel bindings
-* 
+* Multi-button MIDI controller bindings, like Arm button + channel button = arm a specific channel
+* Chord, Arpeggio, Euclidean rhythm generators, right inside MIDI channels
+
 
 ## Troubles to solve
 
