@@ -112,20 +112,24 @@ Although I don't like word "create" in this context.. Any suggestions are welcom
 
 ### midiPorts
 
-"I don't know much, but I know this":
 I ultimately aim to have a working set of the following functions:
 
-* **callback_** - a collection of these, I presume. They all should call a _globalReceive_ function, passing all its arguments and sender indentifier.
-_callback__ should probably handle running status, because this is a job that needs to be done per device.
+* **create** - Called only by midiSocket constructor. Creates RtMidi ports (RtMidiIn, RtMidiOut) (always a pair of in and out for simplicity). Returns their pointers, so midiSocket can use these for communication.
 
-* **globalReceive_** - a function that parses incoming messages into a neat midiMessage instance and send everything it knows to Dispatcher.
-* **send** - pretty much self-explanatory, gets called by midiSocket to send stuff outside, to a specified output.
+* **destroy** - gracefully close a selected port pair (probably called by midiSocket upon its unloading?)
 
-Maybe instead of creating a bunch of _callback_ and _globalReceive__, there might be be a viable way to pass sender port's identity to a single callback function, using an optional _userData_ pointer.
+* **getPorts** - list available ports with human-readable names, mostly for config GUI.
+
+* **callback** - a single callback function for RtMidi ports - all of them. 
+
+RtMidi allows for sending an extra portion of data (_userData_) to callback every time it is run, a separate one for every port. We shall use this field to notify _callback__ where did the event come from.
 
 `void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
 
-`typedef void(* RtMidiCallback )(double timeStamp, std::vector< unsigned char > *message, void *userData)`
+Callback stuffs all incoming data to a _midiMsg_ instance and pass it to _midiDispatcher_.
+
+* **send** - a heavily configurable method for sending data out, used by midiSocket.
+
 
 ### midiSocket
 
@@ -211,7 +215,7 @@ _midiController_ should take over creation of most of the _midiDispatcher_ bindi
 
 Lightning support should go here, hence completely removing _kernelMidi_ at this point. 
 
-Channels should talk to _midiController_ at this point, not with Dispatcher directly.
+Channels should report their status to _midiController_, so it can create relevant Dispatcher registrations.
 
 midiController and sampleController should be renamed to midiControl and sampleControl. ;)
 
@@ -241,19 +245,15 @@ At this point controller modes should already be well defined (stage 5). It's ti
 
 midiController should be able to switch controller modes according to circumstances in GUI. #221 would be really handy.
 
-### Stage 9 - midiDevice (optional)
+### Stage 9 - midiDevice
 
-IF we think that's a great idea, might as well implement it at the very end.
-
-### Stage 10 - Pack up a motorbike and go for a trip to Italy
-
-Have a drink or two. ;)
-
+IF we think that's a great idea, we might expand midiDevice to accept more commands. 
 
 ## Troubles to solve
 
 1. What should create midiSockets of external devices? What should keep them for future use?
 2. Should midiSockets be buffered? There are event buffers in place right now.
+3. VSTs are barely touched in this document. Isn't there anything missing?
 
 
 ## Resources
