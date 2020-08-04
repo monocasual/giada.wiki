@@ -35,7 +35,7 @@ With this thing in place, many recipients will be free from messages they don't 
 
 NOTE: This is completely unrelated to existing midiController.cpp.
 
-[https://github.com/monocasual/giada/wiki/midiController-in-greater-detail](A separate article about midiController)
+[https://github.com/monocasual/giada/wiki/midiController-in-greater-detail](https://github.com/monocasual/giada/wiki/midiController-in-greater-detail)
 
 According to my crazy rant [here](https://www.giadamusic.com/forum/viewtopic.php?p=2567#p2567), I believe that capabilities of any physical MIDI controller can be vastly expanded by offering different "modes" for any given controller.
 
