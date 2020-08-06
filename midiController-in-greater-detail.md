@@ -8,11 +8,11 @@ It is pretty much impossible to cover all midi controllers, including pieces tha
 
 # Modes
 
-Modes are a set of predefined subgroups of controls offered by a device. Each device must have at least one mode, or many modes.
+Modes are predefined subgroups of controls offered by a device. Each device must have at least one mode, or many modes.
 
 Modes also will contain information about possible feedback messages to the controller. Knobs and sliders rarely will need any - but most buttons these days do have backlight in controllable color. 
 
-Each mode may contain additional parameters, like sample grid size.
+Each mode may contain additional parameters, according to their type.
 
 ## Mode sets
 
@@ -108,7 +108,7 @@ Finally, channel-grid can provide a temporary routing functionality - by selecti
 
 A user may want to assign parameters to some knobs or sliders and use them on a currently selected channel(s), rather than just one channel. This also applies to VSTs associated with a channel.
 
-This behavior could be overridden by fixing a specific controller to a specific parameter. Knobs that are a part of "default" mode are never a subject of these functionalities.
+This behavior could be overridden by fixing a specific controller to a specific parameter. Knobs that are a part of "generic" mode are never a subject of these functionalities.
 
 Sliders for now should behave like knobs (no idea why would we make them behave any different).
 
@@ -132,6 +132,8 @@ This behavior should be governed and translated by midiController, and a convert
 ### Transport
 
 If any buttons are defined as a part of Transport mode, they obviously should be bound to appropriate transport control buttons in GUI, automatically and permanently.
+
+A translation feature should be available, if transport buttons in a selected device don't send actual MIDI transport messages.
 
 ### Arrows
 
@@ -168,6 +170,7 @@ Moreover, channel-grid definition should also cover modifier buttons.
 
 Modifier buttons will always operate in pairs with some other buttons. They are meant to work like "Ctrl" or "Alt" keys on computer keyboard - modifying the meaning of other buttons. Pressing a channel button while holding a modifier button would apply other actions than playing or stopping:
 
+* Select (upon pushing, all currently selected channels should be deselected)
 * Mute
 * Solo
 * Arm Recording
@@ -177,6 +180,3 @@ Modifier buttons will always operate in pairs with some other buttons. They are 
 * Delete Channel
 * Reset channel (move channel's playhead to the beginning)
 * Pause (currently not applicable)
-
-
-
