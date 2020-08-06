@@ -1,7 +1,5 @@
 # midiController in greater detail
 
-I dream of Giada being a piece of software regarded in the community for many reasons that already make it unique, but also for a unique, flexible control scheme using simple MIDI conterolles.
-
 My vision is to gradually build up a library of controllers specifications, vastly exapnding capabilities of current giadamaps. This way, the userbase will surely grow, having an out-of-a-box experience on hands, and a unique (hopefully good!) control scheme.
 
 It is pretty much impossible to cover all midi controllers, including pieces that do not exist yet. However, there are some trends in building such devices, that allow us to generalize their capabilities into a bunch of _modes_.
