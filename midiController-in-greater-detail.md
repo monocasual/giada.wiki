@@ -178,3 +178,27 @@ Modifier buttons will always operate in pairs with some other buttons. They are 
 * Delete Channel
 * Reset channel (move channel's playhead to the beginning)
 * Pause (currently not applicable)
+
+
+### Action Editor
+
+Obviusly I mean a Sample Channel(s) action editor by this.
+
+If we take a closer look at currently available sample editor, it is pretty much a way of describing drum patterns, one instrument at a time. The most usual scenario is placing Note messages on 8th or 16th intervals, depending on loop length and others.
+
+This is where - yet again! - 8x2 or bigger matrix of buttons comes into play - it is well suited to show and modify actions on a channel.
+
+Personally I also own a controller with 2 rows of 16 buttons - it screams "action editor" right away.
+
+But on far more popular Launchpads, a typical action controller with 16 steps, can be split into two rows of 8, why not. With so many buttons available, controlling up to 4 sample channels may be possible (this is where an order in which channels were selected matters). 
+
+Some compatibility with messages out of visible grid could be achieved with clever color manipulation, but I think this is an obscure case and out of the scope of this work. For now, let's just say that if there are any notes off the grid, they will be presented on the closest button, and not modified in any way, unless erased and placed again. 
+
+Features:
+* Color indication of KeyPress, KeyRelease and Kill messages
+* Light indication of current loop position (Even if channels are not playing)
+* Different colors for channels that are stopped or muted, possibly somehow compatible with channel-grid color palette
+* Normal button press will either place KeyPress or remove it
+* Two modifier buttons for placing KeyRelease and Kill (not that frequently used, I think)
+* Arrows left/right (or dedicated buttons) may zoom in or out the timeline (from 8th to 64th fraction of beat?), at the cost of how many channels are displayed simultaneously
+* Arrows up/down (or special buttons) scroll through the action editor, if more channels were selected than the matrix can present.
