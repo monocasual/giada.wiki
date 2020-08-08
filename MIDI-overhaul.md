@@ -277,7 +277,7 @@ Some ideas off the top of my head:
 2. Should midiSockets be buffered? There are event buffers in place right now.
 3. VSTs are barely touched in this document. Isn't there anything missing?
 4. Is threading any of our concern?
-
+5. Can RtMidi create ports bound to nothing? (to be connected later through JACK patchbay)
 
 ## Resources
 
