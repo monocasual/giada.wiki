@@ -111,27 +111,27 @@ Now this is tough and I would love some feedback from people who actually know C
 
 ### midiMsg
 
-A **midiMsg class** that would contain the following:
+A **midiMsg class** would contain the following:
 * midiSocket pointer **sender**
-* double **timestamp** (adjusted with kernelMidi::callback "t" parameter, for later delay recalculation)
+* double **timestamp** (adjusted with RtMidi callback "t" parameter, for later delay recalculation)
 * std::vector **msg**  (original message)
-* int **msgType** (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...) (So far I see no use for this)
 
 Class Functions (is that what you call 'em?)
 
-* getChannel, getCCchannel, getNoteChannel (all the same)
+* getChannel, getCCchannel, getNoteChannel
 * getNoteNumber, getCCNumber
 * getNoteVelocity, getCCvalue
 * getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
 * getMidiClock (Start, Stop, Continue, Clock)
 * getByte(n), getSysExByte(n)
+
+The forementioned functions should also check if the message type is correct in the first place.
+
 * getDelay()
 
-* ParseRaw(), creating a midiMsg instance from a std::vector (Maybe should have an option to return error if message too short, but only if we prove it necessary)
+A bunch of functions for building midiMsg instances from integers. Constructors, right?
 
-ParseRaw should also apply fixes like NoteOff when received NoteOn with Velocity = 0;
-
-A bunch of functions for building midiMsg instances from integers, mostly for sending data out.
+All midiMsg constructors should add a current timestamp upon creation. All should also apply fixes such as NoteOn with Velocity = 0 => NoteOff.
 
 * createNoteOn, createNoteOff
 * createCC
@@ -139,8 +139,9 @@ A bunch of functions for building midiMsg instances from integers, mostly for se
 * createMTCFF (full frame)
 * createSysEx
 * create(uint8 b0, optional uint8 b1 = -1, optional uint8 b2 = -1, ...)
+* create(std::vector, float delay) (straight from RtMidi)
 
-Although I don't like word "create" in this context.. Any suggestions are welcome.
+
 
 ### midiPorts
 
@@ -158,16 +159,19 @@ RtMidi allows for sending an extra portion of data (_userData_) to callback ever
 
 `void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
 
-Callback stuffs all incoming data to a _midiMsg_ instance and pass it to _midiDispatcher_.
+* **send** - a heavily configurable method for sending data out, used by midiSockets.
 
-* **send** - a heavily configurable method for sending data out, used by midiSocket.
+Callback passes incoming data to appropriate midiSocket, that checks the integrity of a message and fixes it if necessary. Then midiSocket packs message into a _midiMsg_ class and forward it to midiDispatcher. 
+
+The reason why midiSocket should do integrity check instead of midiPorts is that this process should be performed on "per port" basis, rather than in a common callback function - should be cleaner to implement. 
+
 
 
 ### midiSocket
 
 A **midiSocket** should be an object with a callable function, being a part of each MIDI-aware object. That function should accept a MIDI message, parse it and apply actions accordingly.
 
-midiSocket should also have a "send" function that passes data to midiDispatcher, but adds relevant data (timestamp, sender's midiSocket pointer).
+midiSocket should also have a "send" function that builds midiMsg from its arguments and passes it to midiDispatcher.
 
 A pointer to a midiSocket will also act as a unique address to a MIDI message recipient or sender.
 
@@ -178,10 +182,11 @@ There will be a few types of midiSockets, which should be compatible with each o
 I'm not sure how do I implement such stuff just yet, but a few types of midiSockets are needed:
 
 * For communication with external devices (hardware or virtual, via RtMidi)
-* For applying actions to Channels
+* For Channels (directly sent content, such as MidiNotes, CCs etc)
+* For midiController (essentially transparent)
 * For midiClock
-* For VSTs (no idea how to do it) 
-* For GUI, transport and all global affairs
+* For midiDevice
+* For VSTs (no idea how to do it - a part of Channels?) 
 
 ### midiDispatcher
 
@@ -194,6 +199,8 @@ A **dispatchTableItem** class containing:
 The key tables:
 * list / array / vector? of dispatchTableItems **dispatchTable** 
 * list / array / vector? of dispatchTableItems **dispatchTableEx** - a table for exclusive recipients of certain messages.
+
+(I think that "list" is the best option for these tables, as they handle adding and removing items efficiently, and we don't mind that they offer only iterable access.)
 
 _DispatchTableEx_ should be consulted first, and if there wasn't any match, the message should be relayed according to _dispatchTable_.
 More than one match in dispatchTable is permitted and executed.
@@ -313,10 +320,10 @@ Some ideas off the top of my head:
 
 ### Answers
 
-1.
-2.
-3.
-4.
+1. 
+2. 
+3. 
+4. 
 5.
 
 ## Resources
