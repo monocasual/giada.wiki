@@ -81,7 +81,7 @@ Now this is tough and I would love some feedback from people who actually know C
 
 A **midiMsg class** that would contain the following:
 * midiSocket pointer **sender**
-* double **timestamp** (adjusted with kernelMidi::callback_ "t" parameter, for later delay recalculation)
+* double **timestamp** (adjusted with kernelMidi::callback "t" parameter, for later delay recalculation)
 * std::vector **msg**  (original message)
 * int **msgType** (NoteOn, NoteOff, CC, PitchWheel, SysEx, Clock, MTCQF, Reset...) (So far I see no use for this)
 
@@ -122,7 +122,7 @@ I ultimately aim to have a working set of the following functions:
 
 * **callback** - a single callback function for RtMidi ports - all of them. 
 
-RtMidi allows for sending an extra portion of data (_userData_) to callback every time it is run, a separate one for every port. We shall use this field to notify _callback__ where did the event come from.
+RtMidi allows for sending an extra portion of data (_userData_) to callback every time it is run, a separate one for every port. We shall use this field to notify _callback_ where did the event come from.
 
 `void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
 
@@ -278,6 +278,14 @@ Some ideas off the top of my head:
 3. VSTs are barely touched in this document. Isn't there anything missing?
 4. Is threading any of our concern?
 5. Can RtMidi create ports bound to nothing? (to be connected later through JACK patchbay)
+
+### Answers
+
+1.
+2.
+3.
+4.
+5.
 
 ## Resources
 
