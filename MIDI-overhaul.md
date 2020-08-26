@@ -6,6 +6,9 @@ I think this situation calls for a firm definition of what needs to be done, in 
 
 ## Layer Stack
 
+![](https://user-images.githubusercontent.com/44300715/89776113-81609300-db09-11ea-98b2-cf76041a4702.png)
+
+
 ### 1. midiPorts - Direct interface to RtMidi (based on kernelMidi)
 This should handle bidirectional connections to all (user-selected) MIDI devices present in the system (All by default).
 This also means parsing messages into instances of an omnipotent class (midiMsg).
