@@ -21,7 +21,7 @@ midiDispatcher does a very simple job of comparing received message with its int
 
 In other words, it's a responsibility of a recipient or sender to "register" or "unregister" themselves for taking part in MIDI communication system. Each registration entry should contain a well-defined message types accepted, accepted senders, a point where they should go, and optionally a right to be an exclusive recipient of some commands from some sources (with top priority). With this thing in place, many recipients will be free from messages they don't want and simplify logic of non-midi-related modules. 
 
-Two more details though: midiDispatcher shall also support sending direct MIDI messages (without coinsulting its internal tables). Finally, midiDispatcher shall never send a message back to its sender, even if its tables say so.
+Two more details though: midiDispatcher shall also support sending direct MIDI messages (without coinsulting its internal tables). Finally, midiDispatcher shall never send any given message more than once to a recipient or back to its sender, even if Dispatcher tables have valid rules for that.
 
 
 ### 2. midiMsg - a MIDI Message class
@@ -88,6 +88,9 @@ Internally I think that midiClock should always generate its MTC and MC messages
 There are scenarios that might use both receiving and sending sync. One I can think of is when MTC sync is arriving from some other application. Meanwhile, some physical controllers would still happily use MIDI Clock pulses for keeping track of tempo. 
 
 midiClock should of course do stuff like changing transport states, BPM and currentFrame to keep in line with received messsages.
+
+To make things nice and easy, I think it's completely viable to let midiClock autodetect sync type at all times (MC vs MTC). Since midiClock will get all clock signals from Dispatcher anyway, a user might not need to select a specific clock source port either - unless there is only one clock source, midiClock can perform autodetect very easily, and that's a proposed default setting.
+
 
 ### 7. midiDevice
 
@@ -219,6 +222,45 @@ The reason for this is that MIDI messages often have valuable information, like 
 The most common filters will be defined in a header file (?) for later use, like CC, NoteOn, RealTime (Clock) etc. 
 
 midiMsgFilter class should also implement a function that checks a midiMsg for a match (this is why I find messageType in midiMsg pointless).
+
+
+## Changes in GUI
+
+A new MIDI engine itself does not change much in terms of user interface, but a few of new features will.
+
+As discussed earlier, the MIDI engine is expected to create connections in both directions with all ports that are whitelisted. The reason for that is simple - there may be a ton of other ports created by other software that we don't want as an option.
+
+First of all, I think that all Giada channels capable of receiving MIDI (MIDI channels, but possibly Sample channels in future as well), should have an option of selecting an input port on per channel basis, pretty much just like MIDI channel can be selected for each. This whay, if I own a MIDI keyboard and MIDI drumpads, I can select which controller controls what.
+Moreover, their output should be routable to any output port as well.
+Finally, all MIDI channels may act as input or output ports for other MIDI channels (thinking "Instrument Mode" here!)
+
+It resembles the idea of "Routing matrix" that was mentioned on the forum some time ago. Perhaps this is also a sensible representation of connections that might be added later.
+
+If it comes to clocking, as mentioned earlier, it is safe to assume that clock type autodetection is so easy to implement that there is no need to ask user about that. Moreover, autodetection is also very easy to do unless there is more than one clock source available in the system. Both types supported as of now (MC, MTC) may be routed to any output port. It's already in the Dispatcher anyway.
+
+Considering the forementioned points, all that MIDI setup should contain after the overhaul is:
+
+* MIDI engine
+* MIDI ports whitelist (devices we want to listen to for whatever purpose)
+* Default MIDI channel input port / channel
+* Default MIDI channel output port
+* MIDI clock input (none, auto, [list of available ports])
+* MIDI MTC clock outputs (multiple selection of ports)
+* MIDI MC clock outputs
+
+MIDI and Sample channels (if applicable) should get an update of their MIDI setup dialog:
+
+* A single MIDI setup dialog rather than input and output separately (Typically both are configured at the same time),
+* Input and output ports selection (multiple in both ways),
+* Input channel selection (a specific channel number or "any"),
+* [Option] Convert input to channel number ([1-16], do not convert)
+* Binding options
+
+Action Editor needs an upgrade too:
+
+* Multiple MIDI channel representation
+* Extra timelines for Pan, tremolo, pitchbend etc (including custom CC timelines)
+
 
 ## Implementation stages
 
