@@ -277,33 +277,50 @@ _midiPorts_ should implement:
 * a Zero Velocity fix: NoteOn with velocity = 0 -> NoteOff.
 * dealing with running status
 
-### Stage 2 - midiSockets, midiDispatcher and midiDevice
+Stage 1 checklist:
+* midiPorts provides a list of available external ports (for config window etc)
+* midiPorts creates bidirectional connections to one or two external ports (depending on settings) (to be verified using a patchbay)
+* kernelMidi sends data using direct calls to midiPorts (later to be used by midiDispatcher)
+* kernelMidi receives information using its callback function, but called by midiPorts instead of RTmidi.
+
+### Stage 2 - midiController, midiDispatcher and midiDevice
 
 I think there is no way around it, all should appear at the same time.
 
 _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
 
-Channels will talk to their sockets, that in turn will pass data to _midiDispatcher_ from now on.
-
-_midiDevice_ at this stage will be merely a stub, accepting MIDI commands related to transport and other currently available global bindings.
+_midiDevice_ at this stage will accept MIDI commands related to transport and other currently available global bindings.
 
 Still one input and output port though.
 
-After this is done, some requests can be fulfilled, like CC support in Action editor, multi-channel support in MIDI chanels.
+Stage 2 checklist:
+* midiController and midiDevice should get their fixed MIDI addresses, and ports in midiPorts be independently addressable as well.
+* midiDispatcher should be functional and be able to talk with all three existing modules,
+* A midiController stub will do whatever midiDispatcher did with the channels up to date (copy/paste the code).
+* midiDevice will take over the portion of code from old midiDispatcher than concerns the global MIDI bindings,
+* midiDispatcher's init function should create fixed bindings for midiPorts, midiController and midiDevice, according to user settings 
 
-### Stage 3 - Multiple MIDI ports support
-
-With stage 1 ready, multiple ports can be created for handling all sorts of stuff - where does clock come from, which port is an input of a MIDI channel etc.
-
-This will also involve some tinkering with GUI.
-
-### Stage 4 - midiClock
+### Stage 3 - midiClock
 
 A new midiClock module with MTC / MC master or slave support, relieving _clock.cpp_ from this chore. Only for syncing with transport for now. New entries in config menu will be necessary to set this up.
 
 _midiPorts_ should get an upgrade: Checking incoming messages for RealTime bytes, like Midi Clock (those CAN be placed anywhere, even in the middle of SysEx). Should a RealTime byte occur inside a message, it should be stripped off its main body and sent to Dispatcher first.
 
-### Stage 5 - midiController - basic stuff
+Stage 3 checklist:
+* midiClock can receive both MTC and MC clock signals of all types, and automatically determine clock source type (actually it is feasible to support both at the same time)
+* midiClock can send both MC and MTC to Dispatcher if any of those is not already present (not received from outside)
+* A user can select Master or slave mode, MC or MTC type, and midiClock creates necessary bindings in midiDispatcher,
+* Giada can neatly respond to tempo changes in MC slave mode (impossible in MTC), change song's bpm accordingly (PID controller?)
+* Giada can do playhead jumps on MTC command.
+
+
+### Stage 4 - Multiple MIDI ports support
+
+With stage 1 ready, multiple ports can be created for handling all sorts of stuff - where does clock come from, which port is an input of a MIDI channel etc.
+
+This will also involve some tinkering with GUI.
+
+## Stage 5 - midiController - basic stuff
 
 _midiController_ should take over creation of channel <-> _midiDispatcher_ bindings, that were previously hacked in Stage 2.
 
