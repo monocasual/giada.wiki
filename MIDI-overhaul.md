@@ -312,13 +312,16 @@ Stage 3 checklist:
 * A user can select Master or slave mode, MC or MTC type, and midiClock creates necessary bindings in midiDispatcher,
 * Giada can neatly respond to tempo changes in MC slave mode (impossible in MTC), change song's bpm accordingly (PID controller?)
 * Giada can do playhead jumps on MTC command.
-
+* A selected clock type is available at the MIDI output
 
 ### Stage 4 - Multiple MIDI ports support
 
 With stage 1 ready, multiple ports can be created for handling all sorts of stuff - where does clock come from, which port is an input of a MIDI channel etc.
 
 This will also involve some tinkering with GUI.
+
+Stage 4 checklist:
+* 
 
 ## Stage 5 - midiController - basic stuff
 
