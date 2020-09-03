@@ -307,12 +307,12 @@ A new midiClock module with MTC / MC master or slave support, relieving _clock.c
 _midiPorts_ should get an upgrade: Checking incoming messages for RealTime bytes, like Midi Clock (those CAN be placed anywhere, even in the middle of SysEx). Should a RealTime byte occur inside a message, it should be stripped off its main body and sent to Dispatcher first.
 
 Stage 3 checklist:
-* midiClock can receive both MTC and MC clock signals of all types, and automatically determine clock source type (actually it is feasible to support both at the same time)
+* midiClock can receive both MTC and MC clock signals of all types, and automatically determine clock source type (actually it is feasible to support both at the same time, in some cases)
 * midiClock can send both MC and MTC to Dispatcher if any of those is not already present (not received from outside)
 * A user can select Master or slave mode, MC or MTC type, and midiClock creates necessary bindings in midiDispatcher,
 * Giada can neatly respond to tempo changes in MC slave mode (impossible in MTC), change song's bpm accordingly (PID controller?)
 * Giada can do playhead jumps on MTC command.
-* A selected clock type is available at the MIDI output
+* A selected clock type is available at the user-selected MIDI output
 
 ### Stage 4 - Multiple MIDI ports support
 
@@ -321,7 +321,16 @@ With stage 1 ready, multiple ports can be created for handling all sorts of stuf
 This will also involve some tinkering with GUI.
 
 Stage 4 checklist:
-* 
+* MIDI config becomes a part of a project settings, rather than global settings
+* MIDI config is saved with a project, and loaded accordingly (all open ports must be closed first, and reopened according to the provided config info)
+* Ports must be enumerated in the same way as they were before, if a project has been loaded and not started from the scratch
+* A menu option for selecting (whitelisting) all desired connections with outside world (physical controllers, other programs etc)
+* A list includes ports that are not present but once were available and used, a bit like Wi-Fi managers do (a port may show up later, as some other program launches)
+* Ports that are not available at a time should be clearly marked as unavailable in config window's ports list
+* midiPorts shall periodically retry connecting to the port that is used in midiDispatcher tables but seems to be unavailable
+* Channel's MIDI settings dialog should include input and output ports
+* Bindings must be stored along with a port number of message source
+
 
 ## Stage 5 - midiController - basic stuff
 
