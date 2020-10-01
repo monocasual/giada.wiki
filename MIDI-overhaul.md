@@ -28,7 +28,7 @@ In other words, it's a responsibility of a recipient or sender to "register" or 
 Each registration entry should contain a well-defined message types accepted, accepted senders, a point where they should go, and optionally a right to be an exclusive recipient of some commands from some sources (with top priority).
 With this thing in place, many recipients will be free from messages they don't want and simplify logic of non-midi-related modules. 
 
-Two more details though: midiDispatcher shall also support sending direct MIDI messages (without coinsulting its internal tables).
+midiDispatcher shall also support sending direct MIDI messages (without coinsulting its internal tables).
 Finally, midiDispatcher shall never send any given message more than once to a recipient or back to its sender, even if Dispatcher tables have valid rules for that.
 
 
@@ -36,14 +36,12 @@ Finally, midiDispatcher shall never send any given message more than once to a r
 
 All internal MIDI messages in Giada are foreseen to be represented as instances of an unified class of any possible MIDI messages - for any possible future use, and of course, simplicity.
 
-This being said, midiMsg instances will contain primarly three chunks of data: A message vector, timestamp, and sender information.
+This being said, midiMsg instances will contain primarly two chunks of data: A message vector and sender information.
 
 It has been analysed whether midiMsg should contain a pre-parsed message, but with so many MIDI message types, including those that we don't currently plan to implement, and future types that might as well pop up, it has been decided that it's for the best to let the sane receiver parse the message for itself. 
 
 To makes matter even easier, however, midiMsg shall implement a bunch of functions for extracting the most typical data from the MIDI message, like Note Number, Note Velocity, CC value, etc.
 Nevertheless, it's completely up to a receiver's code whether to use them or not.
-
-Timestamps are a field that will be always filled for messages incoming from external ports - which makes a difference for time-critical messages, such as clock, or maybe even notes during action recording.
 
 Finally, message sender's identity shall be stored in the message so midiDispatcher can efficiently relay them whereever they are anticipated.
 More on addresing later.
@@ -96,7 +94,7 @@ In return, midiController should influence Giada channels by issuing channelEven
 Channels shall receive MIDI messages directly only if they do not concern control (basically they will get NoteOnOff and some CC). 
 
 ### 6. midiClock
-midiClock won't work as a Master OR Slave in synchronization scheme. Rather than that, midiclock might as well be seen as a module that can act as coth at the same time.
+midiClock won't work as a Master OR Slave in synchronization scheme. Rather than that, midiclock might as well be seen as a module that can act as both at the same time.
 
 There are a few MIDI standards that can be used for syncing with software and gear, but for the sake of limited time and effort, we'll focus on two already supported: Midi Clock (MC) and MIDI Time Code (MTC).
 
@@ -114,7 +112,7 @@ Since midiClock will get all clock signals from Dispatcher anyway, a user might 
 
 A quick lesson about MC and MTC frames:
 
-MC frames are actually a few types, all of which can be RealTime.
+MC frames are actually a few types, all of which are RealTime.
 MC "Beat" frames are sent 24 times per each beat, in uniform time intervals, thus providing precise tempo information and keep everything nice and synced.
 Some more frames are specified, like "play" and "stop", that offer full synchronization data. Thus it is preferred way of syncing with external signals.
 
@@ -153,6 +151,11 @@ OR use this:
 So unless Giada stays non-commercial, I guess we're free to use it.
 Another permitted possibility is to use one of the existing vendor's ID, if we are willing to use a subset of their custom commands, however no other custom command can be introduced in this case.
 
+### 8. midiLearner
+
+_midiLearner_ is yet another module, which is supposed to take over the MIDI learning, a mechanism where an end user can create bindings of Giada features to physical MIDI controllers.
+
+Currently it is located in midiDispatcher, along with handling global and channel messages. Since both global and channel messages will be dispersed among other, new modules, learning should get a place on its own, as it might be used by two or more modules of a new architecture.
 
 ## Multiple input/output port operation
 
@@ -207,11 +210,12 @@ It may become a well regarded translation feature.
 
 ### Learning
 
-midiController is supposed to take over all learning activities, as it is a main beneficient and main creator of midiDispatcher bindings.
+Learning will be taken over by _midiLearner_, a dedicated module for receiving a user-generated MIDI signal from the controller, upon request.
 
 The only change around here, concerning multi-port operation, is to convert all MIDI learn settings into a string containing input port and flattened midiMsgFilter, that can either handle a specific MIDI message or a subset of them.
 
-In order to enable a user to make proper bindings during a play time mayhem, MIDI Learn should be limited to _p;_ addresses only (ports).
+In order to enable a user to make proper bindings during a play time mayhem, MIDI Learn should be limited to _p;_ addresses only (ports), and NoteOnOff, and CC messages.
+_midiLearner_ is also expected to ignore slight changes of CC signals, as some physical controllers with potentiometers tend to randomly send redundant CCs at close value range, due to internal noise. That may lead to numerous false bindings.
 
 ### Channel inputs and outputs
 
@@ -225,50 +229,53 @@ It will be very easy to save and restore those bindings.
 
 ## Implementation
 
-Now this is tough and I would love some feedback from people who actually know C++ :D 
+**The intention of this section is to document current state of work, as well as outline the future plans for implementation.**
+The already implemented stuff will be marked in **bold**.
 
-### midiMsg
+### MidiMsg
 
-A **midiMsg class** would contain the following:
-* string **sender** (in a previously discussed String Address Format)
-* double **timestamp** (actual system time in double number, can be adjusted by RtMidi's "t" parameter)
-* std::vector **msg**  (original message)
+A **MidiMsg class** contains the following:
+* string **m_sender** (in a previously discussed String Address Format)
+* std::vector<unsigned char> **m_message**  (original message)
 
-Class Functions (is that what you call 'em?)
+Class Member Functions
 
+* **getMessage**, **getMessageLength**
+* **getMessageSender**
 * getChannel, getCCchannel, getNoteChannel
 * getNoteNumber, getCCNumber
 * getNoteVelocity, getCCvalue
-* getPitchWheelValue (Turns out Pitch Wheel is not a CC after all, but a separate command)
+* getPitchWheelValue
 * getMC (Start, Stop, Continue, Clock)
-* getByte(n), getSysExByte(n)
+* **getByte(n)**, getSysExByte(n)
 * getMTC
-* getDelay()
-* etc.
-
-The forementioned functions should also check if the message type is correct in the first place.
-If a "get" function fails, it should return a negative value.
 
 A bunch of functions for building midiMsg instances from integers.
 Constructors, right?
 
-* midiMsg(int MsgType, double TimeStampDelta, string Sender, value1, optional value2=-1, optional value3=-1, ...)
-* midiMsg(int MsgType, double TimeStampDelta, string Sender, std::vector msg) 
-* midiMsgNoteOn(string Sender, int channel, int note, int velocity, optional double TimeStampDelta = 0)
-* midiMsgNoteOff(string Sender, int channel, int note, int velocity, optional double TimeStampDelta = 0)
-* midiMsgCC(String Sender, int channel, int value, optional double TimeStampDelta = 0)
+* **MidiMsg() = delete;** <- no default constructor
+* **midiMsg(string sender, vector<unsigned char> msg)** 
+
+(Can we make constructors with custom names like the following?)
+* midiMsgNoteOn(string Sender, int channel, int note, int velocity)
+* midiMsgNoteOff(string Sender, int channel, int note, int velocity)
+* midiMsgCC(String Sender, int channel, int value)
 * midiMsgMTCQF (Quarter frame)
 * midiMsgMTCFF (Full Frame)
 * And more that will prove themselves useful
 
-All midiMsg constructors should add a current timestamp upon creation.
-All should also apply fixes such as NoteOn with Velocity = 0 => NoteOff.
+All constructors should apply fixes such as NoteOn with Velocity = 0 => NoteOff.
 
 ### midiPorts
 
+midiPorts has a few fixed objects:
+* **midiOut_** and **midiIn_** - RtMidi objects used for maintenance only
+* **outPorts_**, **inPorts_** - port names mapped to RtMidi objects representing each open port
+
 I ultimately aim to have a working set of the following functions:
 
-* **getInPorts**, **getOutPorts** - list available ports with human-readable names, both for addressing and GUI stuff
+* **getInDevices**, **getOutDevices** - list available ports with human-readable names, both for addressing and GUI stuff
+* **getInDeviceIndex**, **getOutDeviceIndex**
 
 * **_callback** - a single callback function for input RtMidi ports - all of them. 
 
@@ -278,62 +285,55 @@ We shall use this field to notify _callback_ where did the event come from, simp
 `void RtMidiIn::setCallback (RtMidiCallback callback, void* userData = 0) `
 
 _callback_ should also handle stuff like checking message integrity, Running Status etc.
-If the message is OK, _callback_ should pack the message into midiMsg instance and send it to midiDispatcher using midiSend() method.
+If the message is OK, _callback_ should pack the message into midiMsg instance and send it to midiDispatcher directly.
 
-* **midiReceive** - a method for sending data _out_ to output ports
+* **midiReceive(MidiMsg mm, string recipient)** - a method for sending data _out_ to output ports
 
 This is not a mistake - it merely follows the convention of naming midiReceive and midiSend functions relative to midiDispatcher.
 
 This method should accept a port address, strip off the actual port name, and send it to an already open port.
 If it's not open yet, it should always try opening that port at this point. 
-Another argument is a midiMsg of course, which offers a ready-made message vector that Rtmidi happily accepts.
-
-* **midiSend** - a message forwarding procedure
+Another argument is a midiMsg of course, which contains a ready-made message vector that Rtmidi happily accepts.
 
 Once _callback_ is done receiving and verifying a message, it is simply forwarded to midiDispatcher using this method.
 
 * **_openInPort**, **_openOutPort** - exactly what it sounds like
-
-* **_closeInPort**, **_closeOutPort** - gracefully close a selected port (port defined by its name, probably?)
-
-I'm not 100% sure how to do it, but open ports, represented by their respective Rtmidi objects, should be held in some sort of collection for easy access by their name. 
+* **_closeInPort**, **_closeOutPort** - gracefully close a selected port, or all ports
 
 ### midiSocket
 
-(Deprecated - all modules should implement midiReceive and midiSend methods.)
+(Deprecated - all modules should implement at least midiReceive methods.)
 
 ### midiDispatcher
 
 A **dispatchTableItem** class containing:
-* vector/list/array/delimited string? of **senders** - a list of all accepted or excluded senders, can be empty
-* bool **whitelist** - defines whether _senders_ is a whitelist or blacklist
-* midiMsgFilter **midiMsgFilter** - an instance of _midiMsgFilter_ class, defining what messages are to be forwarded
-* string **receiver** - a message destination address
+* vector<string> **m_senders** - a list of all accepted or excluded senders, can be empty
+* bool **m_whitelist** - defines whether _senders_ is a whitelist or blacklist
+* midiMsgFilter **mmf** - an instance of _rMidiMsgFilter_ class, defining what messages are to be forwarded
+* string **m_receiver** - a message destination address
 
 The key tables:
-* list / array / vector? of dispatchTableItems **dispatchTable** 
-* list / array / vector? of dispatchTableItems **dispatchTableEx** - a table for exclusive recipients of certain messages.
-
-(I think that "list" is the best option for these tables, as they handle adding and removing items efficiently, and we don't mind that they offer only iterable access.)
+* vector of DispatchTableItems **dispatchTable** 
+* vector of DispatchTableItems **dispatchTableEx** - a table for exclusive recipients of certain messages.
 
 _DispatchTableEx_ should be consulted first, and if there wasn't any match, the message should be relayed according to _dispatchTable_.
 More than one match in dispatchTable is permitted and executed.
 
 And a bunch of functions:
-* **dispatch** - THE function to send messages with. Should look up its tables and pass it around, or to a specified recipient. Called by midiSend method of a sending object. Returns a list of recipients.
-* **register** - adds a new entry to its internal tables
-* **unregister** - removes a specific entry from tables, or all entries related to a specified address. Should not complain if there was nothing to remove from the tables.
+* **dispatch** - THE function to send messages with. Should look up its tables and pass it around, or to a specified recipient.
+* reg - adds a new entry to its internal tables
+* unreg - removes a specific entry from tables, or all entries related to a specified address. Should not complain if there was nothing to remove from the tables.
 
-**midiMsgFilter** is a tiny class of objects that allow for almost unlimited flexibility in filtering incoming MIDI messages in terms of their content. It should contain:
-* vector **Template** - a vector of bytes, with corresponding bits that are anticipated
-* vector **Mask** - a vector of binary mask of relevant bits. Bits set to 1 in Mask are compared between Template and input Msg. Bits set to 0 in Mask indicate bits that can have any value.
+**MidiMsgFilter** is a class of objects that allow for almost unlimited flexibility in filtering incoming MIDI messages in terms of their content. It should contain:
+* vector **m_template** - a vector of bytes, with corresponding bits that are anticipated
+* vector **m_mask** - a vector of binary mask of relevant bits. Bits set to 1 in Mask are compared between Template and input Msg. Bits set to 0 in Mask indicate bits that can have any value.
 
 The reason for this is that MIDI messages often have valuable information, like channel number, stored in a nibble of some byte.
 After all, MIDI standard tend to revolve around binary masks.
 
 The most common filters will be defined in a header file (?) for later use, like CC, NoteOn, RealTime (Clock) etc. 
 
-midiMsgFilter class should also implement a function that checks a midiMsg for a match.
+midiMsgFilter also implements a function that checks a midiMsg for a match.
 
 
 ## Changes in GUI
@@ -385,9 +385,11 @@ As a rule, each stage, once is finished, must be of a release quality, so it can
 
 ### Stage 1 - upgrade kernelMidi to midiPorts; midiMsg
 
-In terms of communication with outside world, _kernelMidi_ should be replaced with _midiPorts_.
+This stage has been completed.
+
+In terms of communication with outside world, _kernelMidi_ should be eventually replaced with _midiPorts_.
 Still only one input and one output port should remain.
-_kernelMidi_ should stay for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
+_kernelMidi_ should stay at this stage for handling note and lightning messages as it used to, but using _midiPorts_ as its backend.
 
 This calls for implementation of _midiMsg_ along, but with a compatibility functions with old ways of passing midiEvents around (or conversion of everything into _midiMsg_, whichever seems easier).
 
@@ -397,32 +399,38 @@ _midiPorts_ should implement:
 * dealing with running status
 
 Stage 1 checklist:
-* midiPorts provides a list of available external ports (for config window etc)
-* midiPorts creates bidirectional connections to one or two external ports (depending on settings) (to be verified using a patchbay)
-* kernelMidi sends data using direct calls to midiPorts (later to be used by midiDispatcher)
-* kernelMidi receives information using its callback function, but called by midiPorts instead of RTmidi.
+* **midiPorts provides a list of available external ports (for config window etc)**
+* **midiPorts creates connections to one or two external ports (depending on settings)**
+* **kernelMidi sends data using direct calls to midiPorts (later to be used by midiDispatcher)**
+* **kernelMidi receives information using its callback function, but called by midiPorts instead of RTmidi.**
+* **input port and output port are stored in conf by name rather than number**
 
-### Stage 2 - midiController, midiDispatcher and midiDevice
+### Stage 2 - midiController, midiDispatcher, midiLearner and midiDevice
 
 I think there is no way around it, all should appear at the same time.
 
 _midiDispatcher_ should be configured with hardcoded bindings, covering current communication inside Giada.
 
-_midiDevice_ at this stage will accept MIDI commands related to transport and other currently available global bindings.
+The previous midiDispatcher will be divided into three parts:
+* midiContoller will handle channel-specific communication and lightning,
+* midiDevice will handle global MIDI bindings (transport, volume etc)
+* midiLearner will offer a MIDI interface for learning.
+
+The legacy code will be copied to a maximum extent, and only necessary adjustments will be applied to make this thing work.
 
 Still one input and output port though.
 
 Stage 2 checklist:
-* midiController and midiDevice should get their fixed MIDI addresses, and ports in midiPorts be independently addressable as well.
-* midiDispatcher should be functional and be able to talk with all three existing modules,
+* midiController, midiLearner and midiDevice should get their fixed MIDI addresses, and ports in midiPorts be independently addressable as well.
+* **midiDispatcher should be functional and be able to resolve addresses to all existing modules,**
 * A midiController stub will do whatever midiDispatcher did with the channels up to date (copy/paste the code).
 * midiDevice will take over the portion of code from old midiDispatcher than concerns the global MIDI bindings,
+* midiLearner will capture the next message with the highest priority, thus enabling the learning capability.
 * midiDispatcher's init function should create fixed bindings for midiPorts, midiController and midiDevice, according to user settings 
 
 ### Stage 3 - midiClock
 
 A new midiClock module with MTC / MC master or slave support, relieving _clock.cpp_ from this chore.
-Only for syncing with transport for now.
 New entries in config menu will be necessary to set this up.
 
 _midiPorts_ should get an upgrade: Checking incoming messages for RealTime bytes, like Midi Clock (those CAN be placed anywhere, even in the middle of SysEx).
@@ -435,6 +443,7 @@ Stage 3 checklist:
 * Giada can neatly respond to tempo changes in MC slave mode (impossible in MTC), change song's bpm accordingly (PID controller?)
 * Giada can do playhead jumps on MTC command.
 * A selected clock type is available at the user-selected MIDI output
+* A selection between "per loop" or "per song" MTC Master modes is present
 
 ### Stage 4 - Multiple MIDI ports support
 
@@ -443,9 +452,6 @@ With stage 1 ready, multiple ports can be created for handling all sorts of stuf
 This will also involve some tinkering with GUI.
 
 Stage 4 checklist:
-* MIDI config becomes a part of a project settings, rather than global settings
-* MIDI config is saved with a project, and loaded accordingly (all open ports must be closed first, and reopened according to the provided config info)
-* Ports must be enumerated in the same way as they were before, if a project has been loaded and not started from the scratch
 * A menu option for selecting (whitelisting) all desired connections with outside world (physical controllers, other programs etc)
 * A list includes ports that are not present but once were available and used, a bit like Wi-Fi managers do (a port may show up later, as some other program launches)
 * Ports that are not available at a time should be clearly marked as unavailable in config window's ports list
@@ -456,13 +462,13 @@ Stage 4 checklist:
 
 ## Stage 5 - midiController - basic stuff
 
+Channels should start accepting MidiMsg instances and parse them on their own.
+
 _midiController_ should take over creation of channel <-> _midiDispatcher_ bindings, that were previously hacked in Stage 2.
 
 Lightning support should go here, hence completely removing _kernelMidi_ at this point. 
 
 Channels should report their status to _midiController_, so it can create relevant Dispatcher registrations and lightning feedback.
-
-Existing midiController and sampleController should be renamed to midiControl and sampleControl. ;)
 
 ### Stage 6 - Expanding giadamap format, updating existing ones + a new one
 
@@ -520,11 +526,20 @@ Some ideas off the top of my head:
 
 ### Answers
 
-1. 
-2. 
-3. 
-4. 
-5.
+1. n/a 
+2. n/a
+3. Gain inspiration from existing WITH_VST chunks of code
+4. Yes, public objects should be hardened against multithreaded manipulation. MIDI engine should always interface with namespaces outside giada::m:: through glue, both ways.
+5. Partially, it can create RtMidiIn/Out objects that are not "open". Those can be used for gathering system information, but are not visible in a patchbay.
+6. Doesn't matter unless it always returns the same string.
+
+
+## Near future TODO
+- Make current state of work compilable (possibly by finishing Stage 2)
+- Apply Ronan's suggestions from his review
+- Review existing code in terms of pointers and references in function parameters (prefer const &)
+- Fix Travis complaints, if any
+- Harden public objects against multithreaded access
 
 ## Resources
 
