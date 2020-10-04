@@ -534,12 +534,15 @@ Some ideas off the top of my head:
 6. Doesn't matter unless it always returns the same string.
 
 
-## Near future TODO
+## Near future TODO list
 - Make current state of work compilable (possibly by finishing Stage 2)
+- Update wiki
 - Apply Ronan's suggestions from his review
 - Review existing code in terms of pointers and references in function parameters (prefer const &)
-- Fix Travis complaints, if any
 - Harden public objects against multithreaded access
+- Rebase if Ronan's log enhancement is merged
+- Add comments and logging to existing code
+- Fix Travis complaints, if any
 
 ## Resources
 
