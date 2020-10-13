@@ -7,10 +7,10 @@ I think this situation calls for a firm definition of what needs to be done, in 
 
 ## Layer Stack
 
-![](https://user-images.githubusercontent.com/44300715/89776113-81609300-db09-11ea-98b2-cf76041a4702.png)
+![Layer Stack](https://user-images.githubusercontent.com/44300715/95848122-eaed5f80-0d4d-11eb-9b46-e02cf63ac21d.png)
 
 This picture might be intimidating at first, but gets clearer as one learns about its building blocks.
-Frankly, this architecture is not really a _stack_, as it tends to exapnd in a _star_ shape, with midiDispatcher as its central node.
+Frankly, this architecture is not really a _stack_, as it tends to expand in a _star_ shape, with midiDispatcher as its central node.
 
 ### 1. midiDispatcher - Message relay
 
@@ -25,10 +25,10 @@ midiDispatcher will send the message to all recipients that accept messages from
 The latter offers pretty much unlimited MIDI message filtering possibilities, as it is based on a masked binary comparison.
 
 In other words, it's a responsibility of a recipient or sender to "register" or "unregister" themselves for taking part in MIDI communication system.
-Each registration entry should contain a well-defined message types accepted, accepted senders, a point where they should go, and optionally a right to be an exclusive recipient of some commands from some sources (with top priority).
+Each registration entry should contain well-defined message types accepted, accepted senders, a point where they should go, and optionally a right to be an exclusive recipient of some commands from some sources (with top priority).
 With this thing in place, many recipients will be free from messages they don't want and simplify logic of non-midi-related modules. 
 
-midiDispatcher shall also support sending direct MIDI messages (without coinsulting its internal tables).
+midiDispatcher shall also support sending direct MIDI messages (without consulting its internal tables).
 Finally, midiDispatcher shall never send any given message more than once to a recipient or back to its sender, even if Dispatcher tables have valid rules for that.
 
 
@@ -532,17 +532,6 @@ Some ideas off the top of my head:
 4. Yes, public objects should be hardened against multithreaded manipulation. MIDI engine should always interface with namespaces outside giada::m:: through glue, both ways.
 5. Partially, it can create RtMidiIn/Out objects that are not "open". Those can be used for gathering system information, but are not visible in a patchbay.
 6. Doesn't matter unless it always returns the same string.
-
-
-## Near future TODO list
-- Make current state of work compilable (possibly by finishing Stage 2)
-- Update wiki
-- Apply Ronan's suggestions from his review
-- Review existing code in terms of pointers and references in function parameters (prefer const &)
-- Harden public objects against multithreaded access
-- Rebase if Ronan's log enhancement is merged
-- Add comments and logging to existing code
-- Fix Travis complaints, if any
 
 ## Resources
 
